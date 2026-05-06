@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAD — MongoDB</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-brand">⬡ IAD</a>
+  <a href="index.html">Web Fundamentals</a>
+  <a href="react.html">JS + React</a>
+  <a href="backend.html">Node / Express</a>
+  <a href="database.html" class="active">MongoDB</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">Module 04</div>
+  <h1>MongoDB <span>Database</span></h1>
+  <p>NoSQL data modelling, CRUD operations, Mongoose ODM, Express integration, and real-world app patterns. Exam-ready.</p>
+  <div class="toc">
+    <a href="#intro">What is MongoDB?</a>
+    <a href="#vs-sql">vs SQL</a>
+    <a href="#data-model">Data Model</a>
+    <a href="#crud">CRUD Operations</a>
+    <a href="#mongoose">Mongoose ODM</a>
+    <a href="#schema">Schema & Validation</a>
+    <a href="#queries">Querying</a>
+    <a href="#relations">Relationships</a>
+    <a href="#express">Express Integration</a>
+    <a href="#realapp">Real App Example</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ══ INTRO ══ -->
+  <section class="section" id="intro">
+    <div class="section-label">Section 01</div>
+    <h2>What is MongoDB?</h2>
+    <p>MongoDB is a <strong>NoSQL document database</strong>. Instead of rows in tables, data is stored as <strong>JSON-like documents</strong> (called BSON — Binary JSON) inside <strong>collections</strong>. It is schema-flexible, horizontally scalable, and very natural to use with JavaScript.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4>🗄️ Database</h4>
+        <p>Top-level container. One project = one database (e.g., <code>shopDB</code>, <code>blogDB</code>).</p>
+      </div>
+      <div class="card">
+        <h4>📁 Collection</h4>
+        <p>Group of documents. Equivalent to a SQL table. E.g., <code>users</code>, <code>products</code>.</p>
+      </div>
+      <div class="card">
+        <h4>📄 Document</h4>
+        <p>A single JSON-like record. Equivalent to a SQL row. Each has a unique <code>_id</code> field.</p>
+      </div>
+      <div class="card">
+        <h4>🔑 Field</h4>
+        <p>A key-value pair inside a document. Equivalent to a SQL column. Fields can be nested.</p>
+      </div>
+    </div>
+
+    <h3>A MongoDB Document (JSON)</h3>
+    <pre><code>{
+  <span class="attr">"_id"</span>: <span class="str">ObjectId("64a7f3c2b1e2d3a4f5e6c7d8")</span>,
+  <span class="attr">"name"</span>: <span class="str">"Ali Hassan"</span>,
+  <span class="attr">"email"</span>: <span class="str">"ali@example.com"</span>,
+  <span class="attr">"age"</span>: <span class="num">24</span>,
+  <span class="attr">"isActive"</span>: <span class="kw">true</span>,
+  <span class="attr">"address"</span>: {
+    <span class="attr">"city"</span>: <span class="str">"Karachi"</span>,
+    <span class="attr">"zip"</span>: <span class="str">"75500"</span>
+  },
+  <span class="attr">"tags"</span>: [<span class="str">"student"</span>, <span class="str">"developer"</span>],
+  <span class="attr">"createdAt"</span>: <span class="str">ISODate("2024-01-15T10:30:00Z")</span>
+}</code></pre>
+
+    <div class="callout">
+      <strong>Key Fact</strong>
+      Every document automatically gets a unique <code>_id</code> field of type <code>ObjectId</code> if you don't provide one. ObjectId is a 12-byte BSON type, not a plain integer.
+    </div>
+
+    <h3>Connecting to MongoDB</h3>
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Connection string formats</span>
+
+<span class="cmt">// Local MongoDB</span>
+<span class="str">'mongodb://localhost:27017/myDatabase'</span>
+
+<span class="cmt">// MongoDB Atlas (cloud)</span>
+<span class="str">'mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/myDatabase'</span>
+
+<span class="cmt">// Using Mongoose</span>
+<span class="kw">const</span> mongoose = <span class="fn">require</span>(<span class="str">'mongoose'</span>);
+
+mongoose.<span class="fn">connect</span>(process.env.MONGO_URI)
+  .<span class="fn">then</span>(() => console.<span class="fn">log</span>(<span class="str">'MongoDB connected'</span>))
+  .<span class="fn">catch</span>(err => console.<span class="fn">log</span>(err));</code></pre>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ VS SQL ══ -->
+  <section class="section" id="vs-sql">
+    <div class="section-label">Section 02</div>
+    <h2>MongoDB vs SQL</h2>
+    <p>MongoDB is a <strong>NoSQL</strong> database. SQL databases (like MySQL, PostgreSQL) are <strong>relational</strong>. Here's how the concepts map:</p>
+
+    <table>
+      <tr><th>SQL</th><th>MongoDB</th><th>Notes</th></tr>
+      <tr><td>Database</td><td>Database</td><td>Same concept</td></tr>
+      <tr><td>Table</td><td>Collection</td><td>Holds documents instead of rows</td></tr>
+      <tr><td>Row</td><td>Document</td><td>JSON object, not fixed columns</td></tr>
+      <tr><td>Column</td><td>Field</td><td>Can be different per document</td></tr>
+      <tr><td>Primary Key</td><td><code>_id</code></td><td>Auto-generated ObjectId</td></tr>
+      <tr><td>Foreign Key / JOIN</td><td>Reference / <code>$lookup</code></td><td>Or embed documents directly</td></tr>
+      <tr><td>Schema (fixed)</td><td>Schema (flexible)</td><td>MongoDB is schema-less by default</td></tr>
+      <tr><td>INDEX</td><td><code>createIndex()</code></td><td>Same purpose — speeds up queries</td></tr>
+      <tr><td>SELECT</td><td><code>find()</code></td><td>Query documents</td></tr>
+      <tr><td>INSERT</td><td><code>insertOne() / insertMany()</code></td><td>Add documents</td></tr>
+      <tr><td>UPDATE</td><td><code>updateOne() / updateMany()</code></td><td>Modify documents</td></tr>
+      <tr><td>DELETE</td><td><code>deleteOne() / deleteMany()</code></td><td>Remove documents</td></tr>
+    </table>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4>✅ When to use MongoDB</h4>
+        <p>Flexible/evolving data structures. Hierarchical or nested data. Rapid prototyping. Real-time apps. Big data / horizontal scaling.</p>
+      </div>
+      <div class="card">
+        <h4>⚠️ When SQL is better</h4>
+        <p>Complex multi-table joins. Strong ACID transactions. Strict data integrity (banking, finance). Highly relational data.</p>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <strong>Exam Gotcha</strong>
+      MongoDB is NOT schema-less in practice — you enforce structure through Mongoose schemas or MongoDB's own schema validation. "Schema-less" means the database engine doesn't enforce it — your app code does.
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ DATA MODEL ══ -->
+  <section class="section" id="data-model">
+    <div class="section-label">Section 03</div>
+    <h2>MongoDB Data Model</h2>
+    <p>The most important modelling decision in MongoDB: should related data be <strong>embedded</strong> (nested) or <strong>referenced</strong> (linked by ID)?</p>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab(this,'dm-embed')">Embedding</button>
+        <button class="tab-btn" onclick="switchTab(this,'dm-ref')">Referencing</button>
+        <button class="tab-btn" onclick="switchTab(this,'dm-when')">When to Use</button>
+      </div>
+
+      <div id="dm-embed" class="tab-content active">
+        <p style="color:var(--muted);font-size:0.87rem;margin-bottom:0.75rem;">Embed related data <strong>directly inside</strong> the parent document. Best for data that belongs together and is always read together.</p>
+<pre><code><span class="cmt">// User document with embedded addresses</span>
+{
+  <span class="attr">"_id"</span>: ObjectId(<span class="str">"..."</span>),
+  <span class="attr">"name"</span>: <span class="str">"Sara Ahmed"</span>,
+  <span class="attr">"addresses"</span>: [
+    {
+      <span class="attr">"type"</span>: <span class="str">"home"</span>,
+      <span class="attr">"city"</span>: <span class="str">"Karachi"</span>,
+      <span class="attr">"zip"</span>: <span class="str">"75500"</span>
+    },
+    {
+      <span class="attr">"type"</span>: <span class="str">"office"</span>,
+      <span class="attr">"city"</span>: <span class="str">"Lahore"</span>,
+      <span class="attr">"zip"</span>: <span class="str">"54000"</span>
+    }
+  ]
+}</code></pre>
+        <span class="badge badge-green">Fast reads (1 query)</span> &nbsp;
+        <span class="badge badge-orange">Risk of large documents</span> &nbsp;
+        <span class="badge badge-red">Data duplication</span>
+      </div>
+
+      <div id="dm-ref" class="tab-content">
+        <p style="color:var(--muted);font-size:0.87rem;margin-bottom:0.75rem;">Store only the <strong>ObjectId reference</strong> of the related document. Use <code>populate()</code> in Mongoose to fetch the related data.</p>
+<pre><code><span class="cmt">// Post document — references the author by ID</span>
+{
+  <span class="attr">"_id"</span>: ObjectId(<span class="str">"64b1..."</span>),
+  <span class="attr">"title"</span>: <span class="str">"My First Post"</span>,
+  <span class="attr">"author"</span>: ObjectId(<span class="str">"64a7f3c2..."</span>)  <span class="cmt">// ref to User</span>
+}
+
+<span class="cmt">// User document (separate collection)</span>
+{
+  <span class="attr">"_id"</span>: ObjectId(<span class="str">"64a7f3c2..."</span>),
+  <span class="attr">"name"</span>: <span class="str">"Ali Hassan"</span>
+}
+
+<span class="cmt">// Mongoose: fetch post WITH author data</span>
+<span class="kw">const</span> post = <span class="kw">await</span> Post.<span class="fn">findById</span>(id).<span class="fn">populate</span>(<span class="str">'author'</span>);</code></pre>
+        <span class="badge badge-teal">No duplication</span> &nbsp;
+        <span class="badge badge-purple">Flexible</span> &nbsp;
+        <span class="badge badge-orange">Requires extra query (populate)</span>
+      </div>
+
+      <div id="dm-when" class="tab-content">
+        <table>
+          <tr><th>Situation</th><th>Approach</th></tr>
+          <tr><td>Data always read/written together</td><td>Embed</td></tr>
+          <tr><td>Data has a 1-to-few relationship</td><td>Embed</td></tr>
+          <tr><td>Data rarely changes</td><td>Embed</td></tr>
+          <tr><td>Data shared by many parents</td><td>Reference</td></tr>
+          <tr><td>1-to-many or many-to-many</td><td>Reference</td></tr>
+          <tr><td>Related data is large / unbounded</td><td>Reference</td></tr>
+          <tr><td>Related data is queried independently</td><td>Reference</td></tr>
+        </table>
+        <div class="callout">
+          <strong>Rule of Thumb</strong>
+          Embed when the sub-document is "owned" by the parent and won't exist without it (e.g., order line items). Reference when the related entity has its own life (e.g., a user who authors many posts).
+        </div>
+      </div>
+    </div>
+
+    <h3>BSON Data Types</h3>
+    <div class="card-grid">
+      <div class="card"><h4>String</h4><p>UTF-8. Most common type. <code>"hello"</code></p></div>
+      <div class="card"><h4>Number</h4><p>Int32, Int64, Double, Decimal128. <code>42</code>, <code>3.14</code></p></div>
+      <div class="card"><h4>Boolean</h4><p><code>true</code> / <code>false</code></p></div>
+      <div class="card"><h4>ObjectId</h4><p>12-byte unique identifier. Auto-generated <code>_id</code>.</p></div>
+      <div class="card"><h4>Date</h4><p><code>ISODate("2024-01-01T00:00:00Z")</code></p></div>
+      <div class="card"><h4>Array</h4><p>List of values. <code>["tag1", "tag2"]</code></p></div>
+      <div class="card"><h4>Object</h4><p>Nested document. <code>{ city: "Karachi" }</code></p></div>
+      <div class="card"><h4>Null</h4><p>Absent / unknown value. <code>null</code></p></div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ CRUD ══ -->
+  <section class="section" id="crud">
+    <div class="section-label">Section 04</div>
+    <h2>CRUD Operations</h2>
+    <p>CRUD = <strong>Create, Read, Update, Delete</strong>. These are the four fundamental database operations. Below are the native MongoDB driver methods (used in raw Node.js) and their purposes.</p>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab(this,'crud-c')">Create</button>
+        <button class="tab-btn" onclick="switchTab(this,'crud-r')">Read</button>
+        <button class="tab-btn" onclick="switchTab(this,'crud-u')">Update</button>
+        <button class="tab-btn" onclick="switchTab(this,'crud-d')">Delete</button>
+      </div>
+
+      <div id="crud-c" class="tab-content active">
+        <h3 style="margin-top:0;">INSERT — Create Documents</h3>
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="kw">const</span> db = client.<span class="fn">db</span>(<span class="str">'shopDB'</span>);
+<span class="kw">const</span> users = db.<span class="fn">collection</span>(<span class="str">'users'</span>);
+
+<span class="cmt">// Insert ONE document</span>
+<span class="kw">const</span> result = <span class="kw">await</span> users.<span class="fn">insertOne</span>({
+  name: <span class="str">'Ali'</span>,
+  email: <span class="str">'ali@example.com'</span>,
+  age: <span class="num">24</span>
+});
+console.<span class="fn">log</span>(result.insertedId); <span class="cmt">// ObjectId of the new doc</span>
+
+<span class="cmt">// Insert MANY documents</span>
+<span class="kw">const</span> result2 = <span class="kw">await</span> users.<span class="fn">insertMany</span>([
+  { name: <span class="str">'Sara'</span>, age: <span class="num">22</span> },
+  { name: <span class="str">'Umar'</span>, age: <span class="num">28</span> }
+]);
+console.<span class="fn">log</span>(result2.insertedCount); <span class="cmt">// 2</span></code></pre>
+      </div>
+
+      <div id="crud-r" class="tab-content">
+        <h3 style="margin-top:0;">FIND — Read Documents</h3>
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Find ONE document (first match)</span>
+<span class="kw">const</span> user = <span class="kw">await</span> users.<span class="fn">findOne</span>({ email: <span class="str">'ali@example.com'</span> });
+
+<span class="cmt">// Find ALL documents</span>
+<span class="kw">const</span> allUsers = <span class="kw">await</span> users.<span class="fn">find</span>({}).<span class="fn">toArray</span>();
+
+<span class="cmt">// Find with conditions</span>
+<span class="kw">const</span> adults = <span class="kw">await</span> users.<span class="fn">find</span>({ age: { $gte: <span class="num">18</span> } }).<span class="fn">toArray</span>();
+
+<span class="cmt">// Projection — only return certain fields</span>
+<span class="kw">const</span> names = <span class="kw">await</span> users.<span class="fn">find</span>({}, {
+  projection: { name: <span class="num">1</span>, email: <span class="num">1</span>, _id: <span class="num">0</span> }
+}).<span class="fn">toArray</span>();
+
+<span class="cmt">// Sort, Limit, Skip</span>
+<span class="kw">const</span> page1 = <span class="kw">await</span> users
+  .<span class="fn">find</span>({})
+  .<span class="fn">sort</span>({ age: -<span class="num">1</span> })   <span class="cmt">// -1 = descending</span>
+  .<span class="fn">limit</span>(<span class="num">10</span>)
+  .<span class="fn">skip</span>(<span class="num">0</span>)
+  .<span class="fn">toArray</span>();</code></pre>
+      </div>
+
+      <div id="crud-u" class="tab-content">
+        <h3 style="margin-top:0;">UPDATE — Modify Documents</h3>
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Update ONE — $set modifies specific fields</span>
+<span class="kw">await</span> users.<span class="fn">updateOne</span>(
+  { email: <span class="str">'ali@example.com'</span> },     <span class="cmt">// filter</span>
+  { $set: { age: <span class="num">25</span>, city: <span class="str">'Lahore'</span> } } <span class="cmt">// update</span>
+);
+
+<span class="cmt">// Update MANY</span>
+<span class="kw">await</span> users.<span class="fn">updateMany</span>(
+  { isActive: <span class="kw">false</span> },
+  { $set: { status: <span class="str">'inactive'</span> } }
+);
+
+<span class="cmt">// $inc — increment a number field</span>
+<span class="kw">await</span> users.<span class="fn">updateOne</span>(
+  { _id: userId },
+  { $inc: { loginCount: <span class="num">1</span> } }
+);
+
+<span class="cmt">// $push — add item to array field</span>
+<span class="kw">await</span> users.<span class="fn">updateOne</span>(
+  { _id: userId },
+  { $push: { tags: <span class="str">'premium'</span> } }
+);
+
+<span class="cmt">// $pull — remove from array</span>
+<span class="kw">await</span> users.<span class="fn">updateOne</span>(
+  { _id: userId },
+  { $pull: { tags: <span class="str">'trial'</span> } }
+);
+
+<span class="cmt">// upsert — insert if not found</span>
+<span class="kw">await</span> users.<span class="fn">updateOne</span>(
+  { email: <span class="str">'new@example.com'</span> },
+  { $set: { name: <span class="str">'New User'</span> } },
+  { upsert: <span class="kw">true</span> }
+);</code></pre>
+
+        <div class="callout warn">
+          <strong>Warning</strong>
+          Always use update operators like <code>$set</code>. Without them, the entire document gets <strong>replaced</strong> with only the fields you provide — existing fields are lost!
+        </div>
+      </div>
+
+      <div id="crud-d" class="tab-content">
+        <h3 style="margin-top:0;">DELETE — Remove Documents</h3>
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Delete ONE document</span>
+<span class="kw">const</span> result = <span class="kw">await</span> users.<span class="fn">deleteOne</span>({ email: <span class="str">'ali@example.com'</span> });
+console.<span class="fn">log</span>(result.deletedCount); <span class="cmt">// 0 or 1</span>
+
+<span class="cmt">// Delete MANY documents</span>
+<span class="kw">const</span> result2 = <span class="kw">await</span> users.<span class="fn">deleteMany</span>({ isActive: <span class="kw">false</span> });
+console.<span class="fn">log</span>(result2.deletedCount); <span class="cmt">// number deleted</span>
+
+<span class="cmt">// Delete ALL documents in collection (be careful!)</span>
+<span class="kw">await</span> users.<span class="fn">deleteMany</span>({});
+
+<span class="cmt">// findOneAndDelete — returns the deleted doc</span>
+<span class="kw">const</span> deleted = <span class="kw">await</span> users.<span class="fn">findOneAndDelete</span>(
+  { email: <span class="str">'ali@example.com'</span> }
+);
+console.<span class="fn">log</span>(deleted.value); <span class="cmt">// the document that was deleted</span></code></pre>
+      </div>
+    </div>
+
+    <h3>Update Operators Cheat Sheet</h3>
+    <table>
+      <tr><th>Operator</th><th>Purpose</th><th>Example</th></tr>
+      <tr><td><code>$set</code></td><td>Set/update field value</td><td><code>{ $set: { name: "Ali" } }</code></td></tr>
+      <tr><td><code>$unset</code></td><td>Remove a field</td><td><code>{ $unset: { oldField: "" } }</code></td></tr>
+      <tr><td><code>$inc</code></td><td>Increment number</td><td><code>{ $inc: { count: 1 } }</code></td></tr>
+      <tr><td><code>$push</code></td><td>Add to array</td><td><code>{ $push: { tags: "new" } }</code></td></tr>
+      <tr><td><code>$pull</code></td><td>Remove from array</td><td><code>{ $pull: { tags: "old" } }</code></td></tr>
+      <tr><td><code>$addToSet</code></td><td>Add to array (no duplicates)</td><td><code>{ $addToSet: { tags: "x" } }</code></td></tr>
+      <tr><td><code>$rename</code></td><td>Rename a field</td><td><code>{ $rename: { oldName: "newName" } }</code></td></tr>
+    </table>
+
+    <!-- ── LIVE CRUD DEMO ── -->
+    <h3>Live CRUD Simulator</h3>
+    <div class="demo">
+      <div class="demo-label">In-Memory Collection Demo</div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+        <input type="text" id="crud-name" placeholder="Name" style="max-width:140px;" />
+        <input type="text" id="crud-email" placeholder="Email" style="max-width:180px;" />
+        <button class="btn-primary btn-sm" onclick="crudInsert()">insertOne</button>
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+        <input type="text" id="crud-filter" placeholder='Filter email (find / delete)' style="flex:1;min-width:180px;" />
+        <button class="btn-outline btn-sm" onclick="crudFind()">findOne</button>
+        <button class="btn-sm" style="background:rgba(240,106,106,0.15);border:1px solid var(--danger);color:var(--danger);" onclick="crudDelete()">deleteOne</button>
+      </div>
+      <div id="crud-output" class="output" style="min-height:3.5rem;white-space:pre-wrap;"></div>
+      <div id="crud-collection" style="margin-top:0.75rem;font-family:var(--font-mono);font-size:0.76rem;color:var(--muted);"></div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ MONGOOSE ══ -->
+  <section class="section" id="mongoose">
+    <div class="section-label">Section 05</div>
+    <h2>Mongoose ODM</h2>
+    <p><strong>Mongoose</strong> is an <em>Object Document Mapper</em> for MongoDB and Node.js. It adds schemas, models, validation, and helper methods on top of the native driver.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4>Schema</h4>
+        <p>Defines the structure and data types of a collection's documents. Enforced in your app code.</p>
+      </div>
+      <div class="card">
+        <h4>Model</h4>
+        <p>A compiled class from a schema. Provides all CRUD methods. Corresponds to a MongoDB collection.</p>
+      </div>
+      <div class="card">
+        <h4>Document</h4>
+        <p>An instance of a Model. Represents a single MongoDB document. Has save/remove methods.</p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step-item"><div class="step-num">1</div><div class="step-text">Define Schema</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-num">2</div><div class="step-text">Create Model</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-num">3</div><div class="step-text">Use Model in Routes</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-num">4</div><div class="step-text">Return JSON response</div></div>
+    </div>
+
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="kw">const</span> mongoose = <span class="fn">require</span>(<span class="str">'mongoose'</span>);
+
+<span class="cmt">// 1. Define Schema</span>
+<span class="kw">const</span> userSchema = <span class="kw">new</span> mongoose.<span class="fn">Schema</span>({
+  name:  { type: String,  required: <span class="kw">true</span> },
+  email: { type: String,  required: <span class="kw">true</span>, unique: <span class="kw">true</span> },
+  age:   { type: Number,  min: <span class="num">0</span> },
+  role:  { type: String,  enum: [<span class="str">'user'</span>, <span class="str">'admin'</span>], default: <span class="str">'user'</span> },
+  createdAt: { type: Date, default: Date.now }
+});
+
+<span class="cmt">// 2. Create Model  (collection = 'users' — Mongoose pluralises)</span>
+<span class="kw">const</span> User = mongoose.<span class="fn">model</span>(<span class="str">'User'</span>, userSchema);
+
+<span class="cmt">// 3. Use Model — CRUD with Mongoose</span>
+
+<span class="cmt">// Create</span>
+<span class="kw">const</span> user = <span class="kw">await</span> User.<span class="fn">create</span>({ name: <span class="str">'Ali'</span>, email: <span class="str">'ali@x.com'</span>, age: <span class="num">24</span> });
+
+<span class="cmt">// Read</span>
+<span class="kw">const</span> all   = <span class="kw">await</span> User.<span class="fn">find</span>({});
+<span class="kw">const</span> one   = <span class="kw">await</span> User.<span class="fn">findById</span>(id);
+<span class="kw">const</span> byEmail = <span class="kw">await</span> User.<span class="fn">findOne</span>({ email: <span class="str">'ali@x.com'</span> });
+
+<span class="cmt">// Update</span>
+<span class="kw">const</span> updated = <span class="kw">await</span> User.<span class="fn">findByIdAndUpdate</span>(
+  id,
+  { $set: { age: <span class="num">25</span> } },
+  { new: <span class="kw">true</span> }   <span class="cmt">// return the updated document</span>
+);
+
+<span class="cmt">// Delete</span>
+<span class="kw">await</span> User.<span class="fn">findByIdAndDelete</span>(id);</code></pre>
+
+    <div class="callout">
+      <strong>Tip — { new: true }</strong>
+      By default, <code>findByIdAndUpdate()</code> returns the <em>old</em> document. Pass <code>&#123; new: true &#125;</code> to get the updated version back.
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ SCHEMA & VALIDATION ══ -->
+  <section class="section" id="schema">
+    <div class="section-label">Section 06</div>
+    <h2>Schema &amp; Validation</h2>
+    <p>Mongoose schemas let you define types, required fields, defaults, validators, and more — all enforced before data hits the database.</p>
+
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="kw">const</span> productSchema = <span class="kw">new</span> mongoose.<span class="fn">Schema</span>({
+
+  name: {
+    type: String,
+    required: [<span class="kw">true</span>, <span class="str">'Product name is required'</span>],
+    trim: <span class="kw">true</span>,           <span class="cmt">// remove whitespace</span>
+    minlength: <span class="num">2</span>,
+    maxlength: <span class="num">100</span>
+  },
+
+  price: {
+    type: Number,
+    required: <span class="kw">true</span>,
+    min: [<span class="num">0</span>, <span class="str">'Price cannot be negative'</span>]
+  },
+
+  category: {
+    type: String,
+    enum: [<span class="str">'electronics'</span>, <span class="str">'clothing'</span>, <span class="str">'food'</span>],
+    required: <span class="kw">true</span>
+  },
+
+  inStock: {
+    type: Boolean,
+    default: <span class="kw">true</span>
+  },
+
+  tags: [String],           <span class="cmt">// array of strings</span>
+
+  seller: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: <span class="str">'User'</span>           <span class="cmt">// reference to User model</span>
+  },
+
+  <span class="cmt">// Custom validator</span>
+  discount: {
+    type: Number,
+    validate: {
+      validator: v => v >= <span class="num">0</span> && v <= <span class="num">100</span>,
+      message: <span class="str">'Discount must be between 0 and 100'</span>
+    }
+  }
+
+}, {
+  timestamps: <span class="kw">true</span>  <span class="cmt">// auto adds createdAt and updatedAt</span>
+});
+
+<span class="cmt">// Virtual field (not stored in DB)</span>
+productSchema.<span class="fn">virtual</span>(<span class="str">'discountedPrice'</span>).<span class="fn">get</span>(<span class="kw">function</span>() {
+  <span class="kw">return</span> <span class="kw">this</span>.price * (<span class="num">1</span> - <span class="kw">this</span>.discount / <span class="num">100</span>);
+});
+
+<span class="kw">const</span> Product = mongoose.<span class="fn">model</span>(<span class="str">'Product'</span>, productSchema);</code></pre>
+
+    <h3>Schema Types Summary</h3>
+    <table>
+      <tr><th>Type</th><th>Description</th></tr>
+      <tr><td><code>String</code></td><td>Text. Options: <code>trim</code>, <code>minlength</code>, <code>maxlength</code>, <code>match</code> (regex)</td></tr>
+      <tr><td><code>Number</code></td><td>Integer or float. Options: <code>min</code>, <code>max</code></td></tr>
+      <tr><td><code>Boolean</code></td><td><code>true</code> / <code>false</code></td></tr>
+      <tr><td><code>Date</code></td><td>Date/time. <code>default: Date.now</code></td></tr>
+      <tr><td><code>ObjectId</code></td><td>Reference to another document. Use <code>ref: 'ModelName'</code></td></tr>
+      <tr><td><code>[String]</code></td><td>Array of strings (works for any type)</td></tr>
+      <tr><td><code>Mixed</code></td><td>Any type. Flexible but loses schema benefits.</td></tr>
+    </table>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ QUERYING ══ -->
+  <section class="section" id="queries">
+    <div class="section-label">Section 07</div>
+    <h2>Query Operators</h2>
+    <p>MongoDB provides a rich set of query operators to filter documents. All operators are prefixed with <code>$</code>.</p>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab(this,'q-comparison')">Comparison</button>
+        <button class="tab-btn" onclick="switchTab(this,'q-logical')">Logical</button>
+        <button class="tab-btn" onclick="switchTab(this,'q-array')">Array</button>
+        <button class="tab-btn" onclick="switchTab(this,'q-element')">Element</button>
+      </div>
+
+      <div id="q-comparison" class="tab-content active">
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// $eq  — equal (default behaviour)</span>
+User.<span class="fn">find</span>({ age: { $eq: <span class="num">24</span> } })
+
+<span class="cmt">// $ne  — not equal</span>
+User.<span class="fn">find</span>({ role: { $ne: <span class="str">'admin'</span> } })
+
+<span class="cmt">// $gt / $gte — greater than / or equal</span>
+User.<span class="fn">find</span>({ age: { $gte: <span class="num">18</span> } })
+
+<span class="cmt">// $lt / $lte — less than / or equal</span>
+Product.<span class="fn">find</span>({ price: { $lt: <span class="num">1000</span> } })
+
+<span class="cmt">// $in — value is in an array</span>
+User.<span class="fn">find</span>({ city: { $in: [<span class="str">'Karachi'</span>, <span class="str">'Lahore'</span>] } })
+
+<span class="cmt">// $nin — value is NOT in an array</span>
+User.<span class="fn">find</span>({ role: { $nin: [<span class="str">'banned'</span>, <span class="str">'inactive'</span>] } })</code></pre>
+      </div>
+
+      <div id="q-logical" class="tab-content">
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// $and — all conditions must match</span>
+User.<span class="fn">find</span>({
+  $and: [
+    { age: { $gte: <span class="num">18</span> } },
+    { role: <span class="str">'user'</span> }
+  ]
+})
+
+<span class="cmt">// $or — at least one must match</span>
+User.<span class="fn">find</span>({
+  $or: [
+    { city: <span class="str">'Karachi'</span> },
+    { age: { $lt: <span class="num">20</span> } }
+  ]
+})
+
+<span class="cmt">// $not — negates condition</span>
+User.<span class="fn">find</span>({ age: { $not: { $gt: <span class="num">60</span> } } })
+
+<span class="cmt">// $nor — none of the conditions match</span>
+User.<span class="fn">find</span>({
+  $nor: [{ role: <span class="str">'admin'</span> }, { isActive: <span class="kw">false</span> }]
+})</code></pre>
+      </div>
+
+      <div id="q-array" class="tab-content">
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Find docs where tags array contains 'nodejs'</span>
+Post.<span class="fn">find</span>({ tags: <span class="str">'nodejs'</span> })
+
+<span class="cmt">// $all — array must contain ALL specified values</span>
+Post.<span class="fn">find</span>({ tags: { $all: [<span class="str">'nodejs'</span>, <span class="str">'express'</span>] } })
+
+<span class="cmt">// $elemMatch — at least one array element matches</span>
+Order.<span class="fn">find</span>({
+  items: { $elemMatch: { price: { $gt: <span class="num">500</span> } } }
+})
+
+<span class="cmt">// $size — array has exact length</span>
+Post.<span class="fn">find</span>({ tags: { $size: <span class="num">3</span> } })</code></pre>
+      </div>
+
+      <div id="q-element" class="tab-content">
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// $exists — field exists (or doesn't)</span>
+User.<span class="fn">find</span>({ phone: { $exists: <span class="kw">true</span> } })
+User.<span class="fn">find</span>({ deletedAt: { $exists: <span class="kw">false</span> } })
+
+<span class="cmt">// $type — field is a specific BSON type</span>
+User.<span class="fn">find</span>({ age: { $type: <span class="str">'number'</span> } })
+
+<span class="cmt">// $regex — pattern match (like SQL LIKE)</span>
+User.<span class="fn">find</span>({ name: { $regex: <span class="str">/^ali/i</span> } })
+<span class="cmt">// or</span>
+User.<span class="fn">find</span>({ name: { $regex: <span class="str">'ali'</span>, $options: <span class="str">'i'</span> } })</code></pre>
+      </div>
+    </div>
+
+    <h3>Query Chaining (Mongoose)</h3>
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Chain methods to build complex queries</span>
+<span class="kw">const</span> users = <span class="kw">await</span> User
+  .<span class="fn">find</span>({ isActive: <span class="kw">true</span> })
+  .<span class="fn">select</span>(<span class="str">'name email age'</span>)  <span class="cmt">// projection</span>
+  .<span class="fn">sort</span>({ createdAt: -<span class="num">1</span> })  <span class="cmt">// newest first</span>
+  .<span class="fn">limit</span>(<span class="num">10</span>)
+  .<span class="fn">skip</span>(<span class="num">20</span>);               <span class="cmt">// page 3 (skip 2 pages)</span>
+
+<span class="cmt">// Count matching documents</span>
+<span class="kw">const</span> count = <span class="kw">await</span> User.<span class="fn">countDocuments</span>({ isActive: <span class="kw">true</span> });</code></pre>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ RELATIONSHIPS ══ -->
+  <section class="section" id="relations">
+    <div class="section-label">Section 08</div>
+    <h2>Relationships &amp; populate()</h2>
+    <p>In MongoDB, relationships between collections are handled through <strong>references</strong> (storing ObjectIds) and resolved using Mongoose's <code>populate()</code>.</p>
+
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// ── models/User.js ──</span>
+<span class="kw">const</span> userSchema = <span class="kw">new</span> mongoose.<span class="fn">Schema</span>({
+  name: String,
+  email: String
+});
+<span class="kw">const</span> User = mongoose.<span class="fn">model</span>(<span class="str">'User'</span>, userSchema);
+
+<span class="cmt">// ── models/Post.js ──</span>
+<span class="kw">const</span> postSchema = <span class="kw">new</span> mongoose.<span class="fn">Schema</span>({
+  title: String,
+  body: String,
+  author: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: <span class="str">'User'</span>,    <span class="cmt">// tells populate() which model to use</span>
+    required: <span class="kw">true</span>
+  },
+  comments: [{
+    text: String,
+    user: { type: mongoose.Schema.Types.ObjectId, ref: <span class="str">'User'</span> }
+  }]
+}, { timestamps: <span class="kw">true</span> });
+
+<span class="cmt">// ── Fetching with populate ──</span>
+
+<span class="cmt">// Basic populate</span>
+<span class="kw">const</span> post = <span class="kw">await</span> Post
+  .<span class="fn">findById</span>(postId)
+  .<span class="fn">populate</span>(<span class="str">'author'</span>);
+<span class="cmt">// post.author is now the full User object</span>
+
+<span class="cmt">// Selective fields</span>
+<span class="kw">const</span> post2 = <span class="kw">await</span> Post
+  .<span class="fn">findById</span>(postId)
+  .<span class="fn">populate</span>(<span class="str">'author'</span>, <span class="str">'name email'</span>); <span class="cmt">// only name and email</span>
+
+<span class="cmt">// Multiple populate</span>
+<span class="kw">const</span> post3 = <span class="kw">await</span> Post
+  .<span class="fn">findById</span>(postId)
+  .<span class="fn">populate</span>(<span class="str">'author'</span>)
+  .<span class="fn">populate</span>(<span class="str">'comments.user'</span>, <span class="str">'name'</span>);</code></pre>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ EXPRESS INTEGRATION ══ -->
+  <section class="section" id="express">
+    <div class="section-label">Section 09</div>
+    <h2>MongoDB + Express Integration</h2>
+    <p>The standard pattern: Connect Mongoose once in <code>server.js</code>, define Models in <code>/models</code>, use Models in <code>/routes</code>.</p>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab(this,'ex-setup')">server.js</button>
+        <button class="tab-btn" onclick="switchTab(this,'ex-model')">User Model</button>
+        <button class="tab-btn" onclick="switchTab(this,'ex-routes')">User Routes</button>
+        <button class="tab-btn" onclick="switchTab(this,'ex-errors')">Error Handling</button>
+      </div>
+
+      <div id="ex-setup" class="tab-content active">
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// server.js</span>
+<span class="kw">const</span> express   = <span class="fn">require</span>(<span class="str">'express'</span>);
+<span class="kw">const</span> mongoose  = <span class="fn">require</span>(<span class="str">'mongoose'</span>);
+<span class="kw">require</span>(<span class="str">'dotenv'</span>).<span class="fn">config</span>();
+
+<span class="kw">const</span> app = <span class="fn">express</span>();
+app.<span class="fn">use</span>(express.<span class="fn">json</span>());
+
+<span class="cmt">// Routes</span>
+app.<span class="fn">use</span>(<span class="str">'/api/users'</span>,    <span class="fn">require</span>(<span class="str">'./routes/users'</span>));
+app.<span class="fn">use</span>(<span class="str">'/api/products'</span>, <span class="fn">require</span>(<span class="str">'./routes/products'</span>));
+
+<span class="cmt">// Connect to MongoDB, THEN start server</span>
+mongoose.<span class="fn">connect</span>(process.env.MONGO_URI)
+  .<span class="fn">then</span>(() => {
+    console.<span class="fn">log</span>(<span class="str">'MongoDB connected'</span>);
+    app.<span class="fn">listen</span>(<span class="num">3000</span>, () => console.<span class="fn">log</span>(<span class="str">'Server on port 3000'</span>));
+  })
+  .<span class="fn">catch</span>(err => {
+    console.<span class="fn">error</span>(<span class="str">'DB connection error:'</span>, err);
+    process.<span class="fn">exit</span>(<span class="num">1</span>);
+  });
+
+<span class="cmt">// .env file:</span>
+<span class="cmt">// MONGO_URI=mongodb+srv://user:pass@cluster.mongodb.net/myDB</span></code></pre>
+      </div>
+
+      <div id="ex-model" class="tab-content">
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// models/User.js</span>
+<span class="kw">const</span> mongoose = <span class="fn">require</span>(<span class="str">'mongoose'</span>);
+<span class="kw">const</span> bcrypt   = <span class="fn">require</span>(<span class="str">'bcryptjs'</span>);
+
+<span class="kw">const</span> userSchema = <span class="kw">new</span> mongoose.<span class="fn">Schema</span>({
+  name:     { type: String, required: <span class="kw">true</span>, trim: <span class="kw">true</span> },
+  email:    { type: String, required: <span class="kw">true</span>, unique: <span class="kw">true</span>, lowercase: <span class="kw">true</span> },
+  password: { type: String, required: <span class="kw">true</span>, minlength: <span class="num">6</span>, select: <span class="kw">false</span> },
+  role:     { type: String, enum: [<span class="str">'user'</span>, <span class="str">'admin'</span>], default: <span class="str">'user'</span> }
+}, { timestamps: <span class="kw">true</span> });
+
+<span class="cmt">// Pre-save middleware — hash password before storing</span>
+userSchema.pre(<span class="str">'save'</span>, <span class="kw">async function</span>(next) {
+  <span class="kw">if</span> (!<span class="kw">this</span>.<span class="fn">isModified</span>(<span class="str">'password'</span>)) <span class="kw">return</span> <span class="fn">next</span>();
+  <span class="kw">this</span>.password = <span class="kw">await</span> bcrypt.<span class="fn">hash</span>(<span class="kw">this</span>.password, <span class="num">12</span>);
+  <span class="fn">next</span>();
+});
+
+<span class="cmt">// Instance method</span>
+userSchema.methods.<span class="fn">comparePassword</span> = <span class="kw">async function</span>(candidate) {
+  <span class="kw">return</span> bcrypt.<span class="fn">compare</span>(candidate, <span class="kw">this</span>.password);
+};
+
+module.exports = mongoose.<span class="fn">model</span>(<span class="str">'User'</span>, userSchema);</code></pre>
+      </div>
+
+      <div id="ex-routes" class="tab-content">
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// routes/users.js</span>
+<span class="kw">const</span> router = require(<span class="str">'express'</span>).Router();
+<span class="kw">const</span> User   = <span class="fn">require</span>(<span class="str">'../models/User'</span>);
+
+<span class="cmt">// GET /api/users — get all users</span>
+router.<span class="fn">get</span>(<span class="str">'/'</span>, <span class="kw">async</span> (req, res) => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> users = <span class="kw">await</span> User.<span class="fn">find</span>({}).<span class="fn">select</span>(<span class="str">'-password'</span>);
+    res.<span class="fn">json</span>(users);
+  } <span class="kw">catch</span>(err) {
+    res.<span class="fn">status</span>(<span class="num">500</span>).<span class="fn">json</span>({ message: err.message });
+  }
+});
+
+<span class="cmt">// GET /api/users/:id — get one</span>
+router.<span class="fn">get</span>(<span class="str">'/:id'</span>, <span class="kw">async</span> (req, res) => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> user = <span class="kw">await</span> User.<span class="fn">findById</span>(req.params.id).<span class="fn">select</span>(<span class="str">'-password'</span>);
+    <span class="kw">if</span> (!user) <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">404</span>).<span class="fn">json</span>({ message: <span class="str">'User not found'</span> });
+    res.<span class="fn">json</span>(user);
+  } <span class="kw">catch</span>(err) {
+    res.<span class="fn">status</span>(<span class="num">500</span>).<span class="fn">json</span>({ message: err.message });
+  }
+});
+
+<span class="cmt">// POST /api/users — create user</span>
+router.<span class="fn">post</span>(<span class="str">'/'</span>, <span class="kw">async</span> (req, res) => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> user = <span class="kw">await</span> User.<span class="fn">create</span>(req.body);
+    res.<span class="fn">status</span>(<span class="num">201</span>).<span class="fn">json</span>(user);
+  } <span class="kw">catch</span>(err) {
+    res.<span class="fn">status</span>(<span class="num">400</span>).<span class="fn">json</span>({ message: err.message });
+  }
+});
+
+<span class="cmt">// PATCH /api/users/:id — partial update</span>
+router.<span class="fn">patch</span>(<span class="str">'/:id'</span>, <span class="kw">async</span> (req, res) => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> user = <span class="kw">await</span> User.<span class="fn">findByIdAndUpdate</span>(
+      req.params.id, req.body, { new: <span class="kw">true</span>, runValidators: <span class="kw">true</span> }
+    );
+    <span class="kw">if</span> (!user) <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">404</span>).<span class="fn">json</span>({ message: <span class="str">'Not found'</span> });
+    res.<span class="fn">json</span>(user);
+  } <span class="kw">catch</span>(err) {
+    res.<span class="fn">status</span>(<span class="num">400</span>).<span class="fn">json</span>({ message: err.message });
+  }
+});
+
+<span class="cmt">// DELETE /api/users/:id</span>
+router.<span class="fn">delete</span>(<span class="str">'/:id'</span>, <span class="kw">async</span> (req, res) => {
+  <span class="kw">try</span> {
+    <span class="kw">await</span> User.<span class="fn">findByIdAndDelete</span>(req.params.id);
+    res.<span class="fn">json</span>({ message: <span class="str">'User deleted'</span> });
+  } <span class="kw">catch</span>(err) {
+    res.<span class="fn">status</span>(<span class="num">500</span>).<span class="fn">json</span>({ message: err.message });
+  }
+});
+
+module.exports = router;</code></pre>
+      </div>
+
+      <div id="ex-errors" class="tab-content">
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Common Mongoose error types to handle</span>
+
+<span class="cmt">// 1. Validation error (required field missing, bad enum value etc.)</span>
+<span class="kw">if</span> (err.name === <span class="str">'ValidationError'</span>) {
+  <span class="kw">const</span> messages = Object.<span class="fn">values</span>(err.errors).<span class="fn">map</span>(e => e.message);
+  <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">400</span>).<span class="fn">json</span>({ errors: messages });
+}
+
+<span class="cmt">// 2. Duplicate key (e.g. unique email constraint)</span>
+<span class="kw">if</span> (err.code === <span class="num">11000</span>) {
+  <span class="kw">const</span> field = Object.<span class="fn">keys</span>(err.keyValue)[<span class="num">0</span>];
+  <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">400</span>).<span class="fn">json</span>({ message: `${field} already exists` });
+}
+
+<span class="cmt">// 3. CastError — invalid ObjectId format</span>
+<span class="kw">if</span> (err.name === <span class="str">'CastError'</span>) {
+  <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">400</span>).<span class="fn">json</span>({ message: <span class="str">'Invalid ID format'</span> });
+}
+
+<span class="cmt">// Global error middleware (in server.js, after routes)</span>
+app.<span class="fn">use</span>((err, req, res, next) => {
+  console.<span class="fn">error</span>(err.stack);
+  res.<span class="fn">status</span>(<span class="num">500</span>).<span class="fn">json</span>({ message: <span class="str">'Internal server error'</span> });
+});</code></pre>
+
+        <div class="callout danger">
+          <strong>Error Code 11000</strong>
+          MongoDB error code <code>11000</code> means a <strong>duplicate key</strong> violation — someone tried to insert a document where a unique-indexed field (like <code>email</code>) already exists. Always handle this separately with a clear message to the client.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ REAL APP EXAMPLE ══ -->
+  <section class="section" id="realapp">
+    <div class="section-label">Section 10</div>
+    <h2>Real App Example — E-Commerce API</h2>
+    <p>A complete mini e-commerce API with Users, Products, and Orders. Shows how all the concepts connect in a realistic project.</p>
+
+    <h3>Project Structure</h3>
+    <div class="tree">
+      <span class="node">shop-api/</span><br>
+      &nbsp; ├─ <span class="attr-node">server.js</span><br>
+      &nbsp; ├─ <span class="attr-node">.env</span><br>
+      &nbsp; ├─ <span class="node">models/</span><br>
+      &nbsp; │ &nbsp; ├─ <span class="leaf">User.js</span><br>
+      &nbsp; │ &nbsp; ├─ <span class="leaf">Product.js</span><br>
+      &nbsp; │ &nbsp; └─ <span class="leaf">Order.js</span><br>
+      &nbsp; └─ <span class="node">routes/</span><br>
+      &nbsp; &nbsp; &nbsp; ├─ <span class="leaf">users.js</span><br>
+      &nbsp; &nbsp; &nbsp; ├─ <span class="leaf">products.js</span><br>
+      &nbsp; &nbsp; &nbsp; └─ <span class="leaf">orders.js</span>
+    </div>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab(this,'ra-product')">Product Model</button>
+        <button class="tab-btn" onclick="switchTab(this,'ra-order')">Order Model</button>
+        <button class="tab-btn" onclick="switchTab(this,'ra-orderroute')">Order Route</button>
+        <button class="tab-btn" onclick="switchTab(this,'ra-populate')">Fetch with Populate</button>
+      </div>
+
+      <div id="ra-product" class="tab-content active">
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// models/Product.js</span>
+<span class="kw">const</span> productSchema = <span class="kw">new</span> mongoose.<span class="fn">Schema</span>({
+  name: {
+    type: String,
+    required: <span class="kw">true</span>,
+    trim: <span class="kw">true</span>
+  },
+  description: String,
+  price: {
+    type: Number,
+    required: <span class="kw">true</span>,
+    min: <span class="num">0</span>
+  },
+  category: {
+    type: String,
+    enum: [<span class="str">'electronics'</span>, <span class="str">'clothing'</span>, <span class="str">'books'</span>],
+    required: <span class="kw">true</span>
+  },
+  stock: {
+    type: Number,
+    default: <span class="num">0</span>,
+    min: <span class="num">0</span>
+  },
+  images: [String],
+  seller: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: <span class="str">'User'</span>,
+    required: <span class="kw">true</span>
+  }
+}, { timestamps: <span class="kw">true</span> });
+
+<span class="cmt">// Index for fast searching by name</span>
+productSchema.<span class="fn">index</span>({ name: <span class="str">'text'</span> });
+
+module.exports = mongoose.<span class="fn">model</span>(<span class="str">'Product'</span>, productSchema);</code></pre>
+      </div>
+
+      <div id="ra-order" class="tab-content">
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// models/Order.js</span>
+<span class="kw">const</span> orderSchema = <span class="kw">new</span> mongoose.<span class="fn">Schema</span>({
+
+  customer: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: <span class="str">'User'</span>,
+    required: <span class="kw">true</span>
+  },
+
+  <span class="cmt">// Array of embedded line items (product ref + qty + price snapshot)</span>
+  items: [{
+    product: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: <span class="str">'Product'</span>,
+      required: <span class="kw">true</span>
+    },
+    quantity: { type: Number, required: <span class="kw">true</span>, min: <span class="num">1</span> },
+    unitPrice: { type: Number, required: <span class="kw">true</span> }  <span class="cmt">// price at time of order</span>
+  }],
+
+  totalAmount: { type: Number, required: <span class="kw">true</span> },
+
+  status: {
+    type: String,
+    enum: [<span class="str">'pending'</span>, <span class="str">'paid'</span>, <span class="str">'shipped'</span>, <span class="str">'delivered'</span>, <span class="str">'cancelled'</span>],
+    default: <span class="str">'pending'</span>
+  },
+
+  shippingAddress: {
+    street: String,
+    city:   String,
+    zip:    String
+  }
+
+}, { timestamps: <span class="kw">true</span> });
+
+module.exports = mongoose.<span class="fn">model</span>(<span class="str">'Order'</span>, orderSchema);</code></pre>
+      </div>
+
+      <div id="ra-orderroute" class="tab-content">
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// routes/orders.js — Place an order</span>
+<span class="kw">const</span> Order   = <span class="fn">require</span>(<span class="str">'../models/Order'</span>);
+<span class="kw">const</span> Product = <span class="fn">require</span>(<span class="str">'../models/Product'</span>);
+
+<span class="cmt">// POST /api/orders</span>
+router.<span class="fn">post</span>(<span class="str">'/'</span>, <span class="kw">async</span> (req, res) => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> { customerId, items, shippingAddress } = req.body;
+    <span class="cmt">// items = [{ productId, quantity }, ...]</span>
+
+    <span class="kw">let</span> totalAmount = <span class="num">0</span>;
+    <span class="kw">const</span> orderItems = [];
+
+    <span class="cmt">// Validate stock and build order items</span>
+    <span class="kw">for</span> (<span class="kw">const</span> item <span class="kw">of</span> items) {
+      <span class="kw">const</span> product = <span class="kw">await</span> Product.<span class="fn">findById</span>(item.productId);
+      <span class="kw">if</span> (!product) <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">404</span>).<span class="fn">json</span>({ message: <span class="str">'Product not found'</span> });
+      <span class="kw">if</span> (product.stock < item.quantity) {
+        <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">400</span>).<span class="fn">json</span>({ message: `Insufficient stock: ${product.name}` });
+      }
+      orderItems.<span class="fn">push</span>({ product: product._id, quantity: item.quantity, unitPrice: product.price });
+      totalAmount += product.price * item.quantity;
+
+      <span class="cmt">// Decrement stock</span>
+      <span class="kw">await</span> Product.<span class="fn">findByIdAndUpdate</span>(product._id, { $inc: { stock: -item.quantity } });
+    }
+
+    <span class="kw">const</span> order = <span class="kw">await</span> Order.<span class="fn">create</span>({
+      customer: customerId,
+      items: orderItems,
+      totalAmount,
+      shippingAddress
+    });
+
+    res.<span class="fn">status</span>(<span class="num">201</span>).<span class="fn">json</span>(order);
+
+  } <span class="kw">catch</span>(err) {
+    res.<span class="fn">status</span>(<span class="num">500</span>).<span class="fn">json</span>({ message: err.message });
+  }
+});</code></pre>
+      </div>
+
+      <div id="ra-populate" class="tab-content">
+<pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// GET /api/orders/:id — fetch order with full details</span>
+router.<span class="fn">get</span>(<span class="str">'/:id'</span>, <span class="kw">async</span> (req, res) => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> order = <span class="kw">await</span> Order
+      .<span class="fn">findById</span>(req.params.id)
+      .<span class="fn">populate</span>(<span class="str">'customer'</span>, <span class="str">'name email'</span>)          <span class="cmt">// user name+email</span>
+      .<span class="fn">populate</span>(<span class="str">'items.product'</span>, <span class="str">'name price images'</span>); <span class="cmt">// product details</span>
+
+    <span class="kw">if</span> (!order) <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">404</span>).<span class="fn">json</span>({ message: <span class="str">'Order not found'</span> });
+    res.<span class="fn">json</span>(order);
+
+  } <span class="kw">catch</span>(err) {
+    res.<span class="fn">status</span>(<span class="num">500</span>).<span class="fn">json</span>({ message: err.message });
+  }
+});
+
+<span class="cmt">// Example response:</span>
+<span class="cmt">// {</span>
+<span class="cmt">//   "_id": "...",</span>
+<span class="cmt">//   "customer": { "name": "Ali", "email": "ali@x.com" },</span>
+<span class="cmt">//   "items": [</span>
+<span class="cmt">//     { "product": { "name": "Laptop", "price": 80000 }, "quantity": 1 }</span>
+<span class="cmt">//   ],</span>
+<span class="cmt">//   "totalAmount": 80000,</span>
+<span class="cmt">//   "status": "pending"</span>
+<span class="cmt">// }</span></code></pre>
+      </div>
+    </div>
+
+    <h3>Middleware (Pre/Post Hooks)</h3>
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Pre-save hook  — runs BEFORE .save()</span>
+userSchema.pre(<span class="str">'save'</span>, <span class="kw">async function</span>(next) {
+  <span class="kw">if</span> (<span class="kw">this</span>.<span class="fn">isModified</span>(<span class="str">'password'</span>)) {
+    <span class="kw">this</span>.password = <span class="kw">await</span> bcrypt.<span class="fn">hash</span>(<span class="kw">this</span>.password, <span class="num">12</span>);
+  }
+  <span class="fn">next</span>();
+});
+
+<span class="cmt">// Post-save hook — runs AFTER .save()</span>
+userSchema.post(<span class="str">'save'</span>, <span class="kw">function</span>(doc, next) {
+  console.<span class="fn">log</span>(<span class="str">'New user created:'</span>, doc.email);
+  <span class="fn">next</span>();
+});
+
+<span class="cmt">// Pre-findOneAndDelete — cascade delete user's posts</span>
+userSchema.pre(<span class="str">'findOneAndDelete'</span>, <span class="kw">async function</span>(next) {
+  <span class="kw">const</span> userId = <span class="kw">this</span>.getFilter()._id;
+  <span class="kw">await</span> Post.<span class="fn">deleteMany</span>({ author: userId });
+  <span class="fn">next</span>();
+});</code></pre>
+
+    <h3>Aggregation Pipeline (Bonus)</h3>
+    <div class="callout">
+      <strong>Advanced</strong>
+      Aggregation pipelines let you process and transform data in stages — similar to SQL GROUP BY, JOINs, and computed columns.
+    </div>
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Total revenue per product category</span>
+<span class="kw">const</span> stats = <span class="kw">await</span> Order.<span class="fn">aggregate</span>([
+
+  <span class="cmt">// Stage 1: only completed orders</span>
+  { $match: { status: <span class="str">'delivered'</span> } },
+
+  <span class="cmt">// Stage 2: unwind items array (one doc per item)</span>
+  { $unwind: <span class="str">'$items'</span> },
+
+  <span class="cmt">// Stage 3: join with products collection</span>
+  { $lookup: {
+    from: <span class="str">'products'</span>,
+    localField: <span class="str">'items.product'</span>,
+    foreignField: <span class="str">'_id'</span>,
+    as: <span class="str">'productInfo'</span>
+  }},
+
+  <span class="cmt">// Stage 4: group by category and sum revenue</span>
+  { $group: {
+    _id: <span class="str">'$productInfo.category'</span>,
+    totalRevenue: { $sum: { $multiply: [<span class="str">'$items.quantity'</span>, <span class="str">'$items.unitPrice'</span>] } },
+    orderCount: { $sum: <span class="num">1</span> }
+  }},
+
+  <span class="cmt">// Stage 5: sort by revenue descending</span>
+  { $sort: { totalRevenue: -<span class="num">1</span> } }
+]);</code></pre>
+
+    <h3>Quick Reference — Key Methods</h3>
+    <table>
+      <tr><th>Method</th><th>Returns</th><th>Use Case</th></tr>
+      <tr><td><code>Model.create(data)</code></td><td>Saved document</td><td>Create new record</td></tr>
+      <tr><td><code>Model.find(filter)</code></td><td>Array of docs</td><td>Get multiple records</td></tr>
+      <tr><td><code>Model.findOne(filter)</code></td><td>Single doc or null</td><td>Get one record by condition</td></tr>
+      <tr><td><code>Model.findById(id)</code></td><td>Single doc or null</td><td>Get record by <code>_id</code></td></tr>
+      <tr><td><code>Model.findByIdAndUpdate(id, update, opts)</code></td><td>Old or new doc</td><td>Update by ID</td></tr>
+      <tr><td><code>Model.findByIdAndDelete(id)</code></td><td>Deleted doc</td><td>Delete by ID</td></tr>
+      <tr><td><code>Model.updateMany(filter, update)</code></td><td>Result object</td><td>Bulk update</td></tr>
+      <tr><td><code>Model.deleteMany(filter)</code></td><td>Result object</td><td>Bulk delete</td></tr>
+      <tr><td><code>Model.countDocuments(filter)</code></td><td>Number</td><td>Count matching docs</td></tr>
+      <tr><td><code>Model.aggregate(pipeline)</code></td><td>Array</td><td>Complex data processing</td></tr>
+    </table>
+
+    <div class="callout success">
+      <strong>Exam Checklist</strong>
+      Know: document vs collection vs database · embed vs reference · all CRUD methods · query operators ($gt, $in, $or, $set, $push etc.) · Mongoose schema types and validators · populate() for references · error codes (11000) · connection flow (mongoose.connect → listen).
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  IAD Study Notes — <a href="index.html">Fundamentals</a> · <a href="react.html">JS+React</a> · <a href="backend.html">Backend</a> · <a href="database.html">Database</a>
+</footer>
+
+<script>
+// ── Tab switcher ──
+function switchTab(btn, id) {
+  const parent = btn.closest('.tabs');
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+// ── Copy button ──
+function copyCode(btn) {
+  const code = btn.closest('pre').querySelector('code').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+// ── CRUD simulator ──
+let collection = [];
+let nextId = 1;
+
+function crudInsert() {
+  const name  = document.getElementById('crud-name').value.trim();
+  const email = document.getElementById('crud-email').value.trim();
+  if (!name || !email) { showOutput('Error: name and email required', true); return; }
+  if (collection.find(d => d.email === email)) { showOutput('Error (11000): email already exists', true); return; }
+  const doc = { _id: `ObjectId("${Math.random().toString(36).slice(2,14)}")`, name, email };
+  collection.push(doc);
+  showOutput(`Inserted:\n${JSON.stringify(doc, null, 2)}`);
+  document.getElementById('crud-name').value = '';
+  document.getElementById('crud-email').value = '';
+  renderCollection();
+}
+
+function crudFind() {
+  const email = document.getElementById('crud-filter').value.trim();
+  if (!email) { showOutput('Error: enter an email to filter', true); return; }
+  const doc = collection.find(d => d.email === email);
+  if (!doc) { showOutput(`findOne({ email: "${email}" }) → null (not found)`, true); return; }
+  showOutput(`findOne result:\n${JSON.stringify(doc, null, 2)}`);
+}
+
+function crudDelete() {
+  const email = document.getElementById('crud-filter').value.trim();
+  if (!email) { showOutput('Error: enter an email to delete', true); return; }
+  const idx = collection.findIndex(d => d.email === email);
+  if (idx === -1) { showOutput(`deleteOne → deletedCount: 0 (not found)`, true); return; }
+  const removed = collection.splice(idx, 1)[0];
+  showOutput(`Deleted:\n${JSON.stringify(removed, null, 2)}\ndeletedCount: 1`);
+  renderCollection();
+}
+
+function showOutput(msg, isErr) {
+  const out = document.getElementById('crud-output');
+  out.textContent = msg;
+  out.style.color = isErr ? 'var(--danger)' : 'var(--accent2)';
+}
+
+function renderCollection() {
+  const el = document.getElementById('crud-collection');
+  if (collection.length === 0) { el.textContent = 'Collection: [] (empty)'; return; }
+  el.innerHTML = `<span style="color:var(--accent3)">Collection (${collection.length} docs):</span>\n` +
+    collection.map(d => `  { _id: ${d._id}, name: "${d.name}", email: "${d.email}" }`).join('\n');
+}
+renderCollection();
+
+// ── Active nav ──
+document.querySelectorAll('.nav a').forEach(a => {
+  if (a.href === location.href) a.classList.add('active');
+});
+</script>
+
+</body>
+</html>

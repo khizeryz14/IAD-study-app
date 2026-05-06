@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAD — Web Fundamentals</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-brand">⬡ IAD</a>
+  <a href="index.html" class="active">Web Fundamentals</a>
+  <a href="react.html">JS + React</a>
+  <a href="backend.html">Node / Express</a>
+  <a href="database.html">MongoDB</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">Module 01</div>
+  <h1>Web <span>Fundamentals</span></h1>
+  <p>Internet basics, HTTP, DOM model, HTML, CSS (box model, flexbox, grid) and a quick Tailwind intro. Code-first.</p>
+  <div class="toc">
+    <a href="#internet">Internet Basics</a>
+    <a href="#client-server">Client–Server</a>
+    <a href="#dom">DOM Model</a>
+    <a href="#html">HTML</a>
+    <a href="#css">CSS</a>
+    <a href="#boxmodel">Box Model</a>
+    <a href="#flexbox">Flexbox</a>
+    <a href="#grid">Grid</a>
+    <a href="#display">Display Types</a>
+    <a href="#tailwind">Tailwind</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ══ INTERNET BASICS ══ -->
+  <section class="section" id="internet">
+    <div class="section-label">Section 01</div>
+    <h2>Internet Basics</h2>
+    <p>The internet is a global network of interconnected computers. The <strong>Web</strong> is one service that runs on top of the internet using HTTP.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4>IP Address</h4>
+        <p>Unique numerical label for every device on a network. IPv4: <code>192.168.1.1</code>. IPv6: <code>2001:db8::1</code></p>
+      </div>
+      <div class="card">
+        <h4>DNS</h4>
+        <p>Domain Name System — translates <code>google.com</code> → IP address. Your internet phonebook.</p>
+      </div>
+      <div class="card">
+        <h4>HTTP / HTTPS</h4>
+        <p>HyperText Transfer Protocol. HTTPS = HTTP over TLS/SSL (encrypted). Default ports: 80 / 443.</p>
+      </div>
+      <div class="card">
+        <h4>TCP/IP</h4>
+        <p>The foundational protocol suite. TCP ensures reliable, ordered delivery. IP handles routing packets.</p>
+      </div>
+    </div>
+
+    <h3>HTTP Request / Response Cycle</h3>
+    <div class="steps">
+      <div class="step-item"><div class="step-num">1</div><div class="step-text">Browser resolves DNS</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-num">2</div><div class="step-text">TCP connection (3-way handshake)</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-num">3</div><div class="step-text">HTTP Request sent</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-num">4</div><div class="step-text">Server sends HTTP Response</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-num">5</div><div class="step-text">Browser renders HTML</div></div>
+    </div>
+
+    <h3>HTTP Methods</h3>
+    <table>
+      <tr><th>Method</th><th>Purpose</th><th>Has Body?</th></tr>
+      <tr><td>GET</td><td>Read/retrieve a resource</td><td>No</td></tr>
+      <tr><td>POST</td><td>Create a resource</td><td>Yes</td></tr>
+      <tr><td>PUT</td><td>Replace a resource</td><td>Yes</td></tr>
+      <tr><td>PATCH</td><td>Partially update a resource</td><td>Yes</td></tr>
+      <tr><td>DELETE</td><td>Delete a resource</td><td>No</td></tr>
+    </table>
+
+    <h3>HTTP Status Codes</h3>
+    <div class="card-grid">
+      <div class="card"><h4>2xx — Success</h4><p><code>200 OK</code>, <code>201 Created</code>, <code>204 No Content</code></p></div>
+      <div class="card"><h4>3xx — Redirect</h4><p><code>301 Moved Permanently</code>, <code>302 Found</code></p></div>
+      <div class="card"><h4>4xx — Client Error</h4><p><code>400 Bad Request</code>, <code>401 Unauthorized</code>, <code>404 Not Found</code></p></div>
+      <div class="card"><h4>5xx — Server Error</h4><p><code>500 Internal Server Error</code>, <code>503 Service Unavailable</code></p></div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ CLIENT-SERVER ══ -->
+  <section class="section" id="client-server">
+    <div class="section-label">Section 02</div>
+    <h2>Client–Server Model</h2>
+    <p>A <strong>client</strong> (browser) requests resources. A <strong>server</strong> processes and responds.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4>🖥️ Client Side</h4>
+        <p>HTML, CSS, JavaScript run in the browser. Handles UI, user interaction, DOM manipulation.</p>
+      </div>
+      <div class="card">
+        <h4>⚙️ Server Side</h4>
+        <p>Node.js, Python, PHP etc. Handles business logic, database queries, authentication.</p>
+      </div>
+    </div>
+
+    <h3>Web Application Types</h3>
+    <div class="tabs" id="webapp-tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab(this,'tab-ssr')">SSR</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-spa')">SPA</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-api')">API-First</button>
+      </div>
+      <div id="tab-ssr" class="tab-content active">
+        <strong>Server-Side Rendering</strong> — Server builds full HTML on every request and sends it to the browser. (Traditional PHP, Express + templates)<br><br>
+        <span class="badge badge-green">Fast first load</span> &nbsp; <span class="badge badge-orange">More server load</span>
+      </div>
+      <div id="tab-spa" class="tab-content">
+        <strong>Single Page Application</strong> — Browser loads one HTML shell + JS bundle; React/Vue takes over routing and rendering.<br><br>
+        <span class="badge badge-teal">Rich UX</span> &nbsp; <span class="badge badge-orange">Slower initial load</span>
+      </div>
+      <div id="tab-api" class="tab-content">
+        <strong>API-First / Decoupled</strong> — Backend exposes REST or GraphQL API. Frontend is completely separate (React, mobile app, etc.)<br><br>
+        <span class="badge badge-purple">Scalable</span> &nbsp; <span class="badge badge-teal">Flexible</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ DOM ══ -->
+  <section class="section" id="dom">
+    <div class="section-label">Section 03</div>
+    <h2>The DOM Model</h2>
+    <p>The <strong>Document Object Model</strong> is a tree-structured representation of your HTML. JavaScript can read and modify it in real time.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4>Document</h4>
+        <p>Root object. <code>document.getElementById()</code>, <code>document.querySelector()</code></p>
+      </div>
+      <div class="card">
+        <h4>Nodes &amp; Elements</h4>
+        <p>Every tag becomes an element node. Text inside becomes a text node.</p>
+      </div>
+      <div class="card">
+        <h4>Events</h4>
+        <p><code>addEventListener('click', fn)</code> — listen for user interaction.</p>
+      </div>
+    </div>
+
+    <h3>DOM Tree Example</h3>
+    <div class="tree">
+      <span class="node">document</span><br>
+      &nbsp; └─ <span class="node">&lt;html&gt;</span><br>
+      &nbsp; &nbsp; &nbsp; ├─ <span class="node">&lt;head&gt;</span><br>
+      &nbsp; &nbsp; &nbsp; │ &nbsp; └─ <span class="leaf">&lt;title&gt;</span> <span class="attr-node">"My Page"</span><br>
+      &nbsp; &nbsp; &nbsp; └─ <span class="node">&lt;body&gt;</span><br>
+      &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ├─ <span class="leaf">&lt;h1&gt;</span> <span class="attr-node">"Hello"</span><br>
+      &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; └─ <span class="leaf">&lt;p id="msg"&gt;</span> <span class="attr-node">"World"</span>
+    </div>
+
+    <h3>DOM Manipulation — Live Demo</h3>
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Select element</span>
+<span class="kw">const</span> el = document.<span class="fn">getElementById</span>(<span class="str">'myBox'</span>);
+
+<span class="cmt">// Change content</span>
+el.textContent = <span class="str">'Updated!'</span>;
+
+<span class="cmt">// Change style</span>
+el.style.color = <span class="str">'#7c6af5'</span>;
+
+<span class="cmt">// Add event listener</span>
+el.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, () => {
+  el.textContent = <span class="str">'Clicked!'</span>;
+});
+
+<span class="cmt">// Create + append new element</span>
+<span class="kw">const</span> p = document.<span class="fn">createElement</span>(<span class="str">'p'</span>);
+p.textContent = <span class="str">'New paragraph'</span>;
+document.body.<span class="fn">appendChild</span>(p);</code></pre>
+
+    <div class="demo">
+      <div class="demo-label">Interactive DOM</div>
+      <div id="domBox" style="padding:1rem;background:var(--code-bg);border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:0.85rem;margin-bottom:0.75rem;cursor:pointer;transition:all 0.2s;">
+        Click a button below to modify me!
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="btn-primary btn-sm" onclick="document.getElementById('domBox').textContent='Text changed! ✓'">Change Text</button>
+        <button class="btn-outline btn-sm" onclick="document.getElementById('domBox').style.color='#4fd1c7'">Change Color</button>
+        <button class="btn-outline btn-sm" onclick="document.getElementById('domBox').style.background='rgba(124,106,245,0.15)'">Change BG</button>
+        <button class="btn-sm" style="background:var(--bg3);border:1px solid var(--border);color:var(--muted);" onclick="const b=document.getElementById('domBox');b.textContent='Click a button below to modify me!';b.style.color='';b.style.background=''">Reset</button>
+      </div>
+    </div>
+
+    <h3>Key DOM Selectors</h3>
+    <pre><code><span class="cmt">// By ID (returns single element)</span>
+document.<span class="fn">getElementById</span>(<span class="str">'myId'</span>)
+
+<span class="cmt">// By CSS selector (first match)</span>
+document.<span class="fn">querySelector</span>(<span class="str">'.myClass'</span>)
+
+<span class="cmt">// All matching elements (NodeList)</span>
+document.<span class="fn">querySelectorAll</span>(<span class="str">'p'</span>)
+
+<span class="cmt">// Traverse</span>
+el.parentElement      <span class="cmt">// parent</span>
+el.children           <span class="cmt">// child elements</span>
+el.nextElementSibling <span class="cmt">// next sibling</span></code></pre>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ HTML ══ -->
+  <section class="section" id="html">
+    <div class="section-label">Section 04</div>
+    <h2>HTML — Key Tags</h2>
+    <p>HTML (HyperText Markup Language) structures content. Every element has an opening tag, content, and closing tag.</p>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab(this,'ht-structure')">Structure</button>
+        <button class="tab-btn" onclick="switchTab(this,'ht-text')">Text</button>
+        <button class="tab-btn" onclick="switchTab(this,'ht-media')">Media &amp; Links</button>
+        <button class="tab-btn" onclick="switchTab(this,'ht-forms')">Forms</button>
+        <button class="tab-btn" onclick="switchTab(this,'ht-semantic')">Semantic</button>
+      </div>
+
+      <div id="ht-structure" class="tab-content active">
+<pre><code><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"en"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="val">"UTF-8"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="val">"viewport"</span> <span class="attr">content</span>=<span class="val">"width=device-width, initial-scale=1"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;title&gt;</span>Page Title<span class="tag">&lt;/title&gt;</span>
+    <span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"styles.css"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;/head&gt;</span>
+  <span class="tag">&lt;body&gt;</span>
+    <span class="cmt">&lt;!-- Content goes here --&gt;</span>
+    <span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"app.js"</span><span class="tag">&gt;&lt;/script&gt;</span>
+  <span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></code></pre>
+      </div>
+
+      <div id="ht-text" class="tab-content">
+<pre><code><span class="tag">&lt;h1&gt;</span>Heading 1<span class="tag">&lt;/h1&gt;</span>  <span class="cmt">&lt;!-- h1 through h6 --&gt;</span>
+<span class="tag">&lt;p&gt;</span>Paragraph text<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;strong&gt;</span>Bold<span class="tag">&lt;/strong&gt;</span>  <span class="tag">&lt;em&gt;</span>Italic<span class="tag">&lt;/em&gt;</span>
+<span class="tag">&lt;span&gt;</span>Inline span<span class="tag">&lt;/span&gt;</span>
+<span class="tag">&lt;br&gt;</span>  <span class="cmt">&lt;!-- line break --&gt;</span>
+<span class="tag">&lt;hr&gt;</span>  <span class="cmt">&lt;!-- horizontal rule --&gt;</span>
+
+<span class="tag">&lt;ul&gt;</span>  <span class="cmt">&lt;!-- unordered list --&gt;</span>
+  <span class="tag">&lt;li&gt;</span>Item<span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ul&gt;</span>
+
+<span class="tag">&lt;ol&gt;</span>  <span class="cmt">&lt;!-- ordered list --&gt;</span>
+  <span class="tag">&lt;li&gt;</span>Item 1<span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ol&gt;</span></code></pre>
+      </div>
+
+      <div id="ht-media" class="tab-content">
+<pre><code><span class="cmt">&lt;!-- Anchor / Link --&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"https://example.com"</span> <span class="attr">target</span>=<span class="val">"_blank"</span><span class="tag">&gt;</span>Link<span class="tag">&lt;/a&gt;</span>
+
+<span class="cmt">&lt;!-- Image --&gt;</span>
+<span class="tag">&lt;img</span> <span class="attr">src</span>=<span class="val">"photo.jpg"</span> <span class="attr">alt</span>=<span class="val">"Description"</span> <span class="attr">width</span>=<span class="val">"300"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- Video --&gt;</span>
+<span class="tag">&lt;video</span> <span class="attr">controls</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;source</span> <span class="attr">src</span>=<span class="val">"video.mp4"</span> <span class="attr">type</span>=<span class="val">"video/mp4"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/video&gt;</span>
+
+<span class="cmt">&lt;!-- Table --&gt;</span>
+<span class="tag">&lt;table&gt;</span>
+  <span class="tag">&lt;thead&gt;</span><span class="tag">&lt;tr&gt;</span><span class="tag">&lt;th&gt;</span>Name<span class="tag">&lt;/th&gt;</span><span class="tag">&lt;th&gt;</span>Age<span class="tag">&lt;/th&gt;</span><span class="tag">&lt;/tr&gt;</span><span class="tag">&lt;/thead&gt;</span>
+  <span class="tag">&lt;tbody&gt;</span><span class="tag">&lt;tr&gt;</span><span class="tag">&lt;td&gt;</span>Ali<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>22<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;/tr&gt;</span><span class="tag">&lt;/tbody&gt;</span>
+<span class="tag">&lt;/table&gt;</span></code></pre>
+      </div>
+
+      <div id="ht-forms" class="tab-content">
+<pre><code><span class="tag">&lt;form</span> <span class="attr">action</span>=<span class="val">"/submit"</span> <span class="attr">method</span>=<span class="val">"POST"</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"name"</span><span class="tag">&gt;</span>Name:<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"text"</span> <span class="attr">id</span>=<span class="val">"name"</span> <span class="attr">name</span>=<span class="val">"name"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"email"</span> <span class="attr">placeholder</span>=<span class="val">"Email"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"password"</span> <span class="attr">placeholder</span>=<span class="val">"Password"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"number"</span> <span class="attr">min</span>=<span class="val">"0"</span> <span class="attr">max</span>=<span class="val">"100"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"checkbox"</span><span class="tag">&gt;</span> Remember me
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"radio"</span> <span class="attr">name</span>=<span class="val">"opt"</span> <span class="attr">value</span>=<span class="val">"a"</span><span class="tag">&gt;</span> Option A
+
+  <span class="tag">&lt;select</span> <span class="attr">name</span>=<span class="val">"city"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="val">"khi"</span><span class="tag">&gt;</span>Karachi<span class="tag">&lt;/option&gt;</span>
+  <span class="tag">&lt;/select&gt;</span>
+
+  <span class="tag">&lt;textarea</span> <span class="attr">rows</span>=<span class="val">"4"</span><span class="tag">&gt;&lt;/textarea&gt;</span>
+
+  <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="val">"submit"</span><span class="tag">&gt;</span>Submit<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;/form&gt;</span></code></pre>
+      </div>
+
+      <div id="ht-semantic" class="tab-content">
+<pre><code><span class="cmt">&lt;!-- Semantic HTML5 layout --&gt;</span>
+<span class="tag">&lt;header&gt;</span>  ... top bar / logo  <span class="tag">&lt;/header&gt;</span>
+<span class="tag">&lt;nav&gt;</span>     ... navigation    <span class="tag">&lt;/nav&gt;</span>
+<span class="tag">&lt;main&gt;</span>    ... page content  <span class="tag">&lt;/main&gt;</span>
+<span class="tag">&lt;article&gt;</span> ... blog post     <span class="tag">&lt;/article&gt;</span>
+<span class="tag">&lt;section&gt;</span> ... grouped content<span class="tag">&lt;/section&gt;</span>
+<span class="tag">&lt;aside&gt;</span>   ... sidebar       <span class="tag">&lt;/aside&gt;</span>
+<span class="tag">&lt;footer&gt;</span>  ... footer        <span class="tag">&lt;/footer&gt;</span>
+
+<span class="cmt">&lt;!-- Non-semantic (avoid for layout) --&gt;</span>
+<span class="tag">&lt;div&gt;</span>  block container  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;span&gt;</span> inline container <span class="tag">&lt;/span&gt;</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ CSS ══ -->
+  <section class="section" id="css">
+    <div class="section-label">Section 05</div>
+    <h2>CSS — Styling the Web</h2>
+    <p>CSS (Cascading Style Sheets) controls the visual presentation. Selectors target elements; declarations set properties.</p>
+
+    <h3>Selectors</h3>
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">/* Element */</span>       p { color: red; }
+<span class="cmt">/* Class */</span>        .box { padding: 1rem; }
+<span class="cmt">/* ID */</span>           #hero { font-size: 2rem; }
+<span class="cmt">/* Descendant */</span>   nav a { color: white; }
+<span class="cmt">/* Child */</span>        ul > li { list-style: none; }
+<span class="cmt">/* Pseudo-class */</span> a:hover { text-decoration: underline; }
+<span class="cmt">/* Pseudo-element */</span> p::first-line { font-weight: bold; }
+<span class="cmt">/* Attribute */</span>    input[type="text"] { border: 1px solid #ccc; }
+<span class="cmt">/* Universal */</span>    * { box-sizing: border-box; }</code></pre>
+
+    <h3>CSS Specificity (hierarchy)</h3>
+    <div class="card-grid">
+      <div class="card"><h4>1 — Inline styles</h4><p><code>style="color:red"</code> — highest priority</p></div>
+      <div class="card"><h4>2 — ID selectors</h4><p><code>#myId</code> — 100 points</p></div>
+      <div class="card"><h4>3 — Class / pseudo</h4><p><code>.class</code>, <code>:hover</code> — 10 points</p></div>
+      <div class="card"><h4>4 — Element</h4><p><code>p</code>, <code>div</code> — 1 point</p></div>
+    </div>
+
+    <h3>CSS Variables (Custom Properties)</h3>
+    <pre><code><span class="cmt">/* Define in :root */</span>
+:root {
+  --primary: #7c6af5;
+  --spacing: 1rem;
+}
+
+<span class="cmt">/* Use anywhere */</span>
+.button {
+  background: <span class="fn">var</span>(--primary);
+  padding: <span class="fn">var</span>(--spacing);
+}</code></pre>
+
+    <h3>Responsive Design — Media Queries</h3>
+    <pre><code><span class="cmt">/* Mobile first */</span>
+.container { width: 100%; }
+
+<span class="cmt">/* Tablet + */</span>
+@media (min-width: 768px) {
+  .container { max-width: 720px; }
+}
+
+<span class="cmt">/* Desktop + */</span>
+@media (min-width: 1024px) {
+  .container { max-width: 1000px; }
+}</code></pre>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ BOX MODEL ══ -->
+  <section class="section" id="boxmodel">
+    <div class="section-label">Section 06</div>
+    <h2>The Box Model</h2>
+    <p>Every HTML element is a rectangular box made of: <strong>content → padding → border → margin</strong></p>
+
+    <div class="box-visual">
+      <div class="bv-margin">
+        <div class="bv-label" style="color:var(--danger)">MARGIN (space outside border)</div>
+        <div class="bv-border">
+          <div class="bv-label" style="color:var(--accent3)">BORDER (element's edge)</div>
+          <div class="bv-padding">
+            <div class="bv-label" style="color:var(--accent2)">PADDING (space inside border)</div>
+            <div class="bv-content">CONTENT<br><small style="font-size:0.65rem;color:var(--muted)">width × height</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <pre><code>.box {
+  <span class="cmt">/* Content */</span>
+  width: 200px;
+  height: 100px;
+
+  <span class="cmt">/* Padding — inside the border */</span>
+  padding: 1rem;            <span class="cmt">/* all sides */</span>
+  padding: 10px 20px;       <span class="cmt">/* top/bottom  left/right */</span>
+  padding: 5px 10px 15px 20px; <span class="cmt">/* top right bottom left */</span>
+
+  <span class="cmt">/* Border */</span>
+  border: 2px solid #7c6af5;
+  border-radius: 8px;       <span class="cmt">/* rounded corners */</span>
+
+  <span class="cmt">/* Margin — outside the border */</span>
+  margin: 0 auto;           <span class="cmt">/* horizontal center */</span>
+
+  <span class="cmt">/* IMPORTANT: include padding in width */</span>
+  box-sizing: border-box;
+}</code></pre>
+
+    <div class="callout">
+      <strong>Exam Note</strong>
+      <code>box-sizing: border-box</code> means <code>width</code> includes padding + border. Without it, padding/border are <em>added</em> to the width (default <code>content-box</code>).
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ DISPLAY ══ -->
+  <section class="section" id="display">
+    <div class="section-label">Section 07</div>
+    <h2>Display Types</h2>
+
+    <table>
+      <tr><th>Value</th><th>Behavior</th><th>Examples</th></tr>
+      <tr><td><code>block</code></td><td>Full width, starts new line</td><td><code>div</code>, <code>p</code>, <code>h1</code></td></tr>
+      <tr><td><code>inline</code></td><td>Only as wide as content, no width/height</td><td><code>span</code>, <code>a</code>, <code>strong</code></td></tr>
+      <tr><td><code>inline-block</code></td><td>Inline flow but respects width/height</td><td>Buttons, badges</td></tr>
+      <tr><td><code>flex</code></td><td>Flexible 1D layout</td><td>Nav bars, card rows</td></tr>
+      <tr><td><code>grid</code></td><td>2D layout</td><td>Page layouts, galleries</td></tr>
+      <tr><td><code>none</code></td><td>Element hidden, no space taken</td><td>Toggle visibility</td></tr>
+    </table>
+
+    <div class="demo">
+      <div class="demo-label">Display Type Demo</div>
+      <div id="display-demo" style="padding:0.75rem;background:var(--code-bg);border-radius:6px;margin-bottom:0.75rem;min-height:60px;">
+        <div id="d1" style="background:rgba(124,106,245,0.3);padding:0.5rem;border:1px solid var(--accent);">Block Element</div>
+        <div id="d2" style="background:rgba(79,209,199,0.3);padding:0.5rem;border:1px solid var(--accent2);">Another Block</div>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="btn-sm btn-outline" onclick="setDisplay('block')">block</button>
+        <button class="btn-sm btn-outline" onclick="setDisplay('inline')">inline</button>
+        <button class="btn-sm btn-outline" onclick="setDisplay('inline-block')">inline-block</button>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ FLEXBOX ══ -->
+  <section class="section" id="flexbox">
+    <div class="section-label">Section 08</div>
+    <h2>Flexbox</h2>
+    <p>Flexbox is a <strong>1-dimensional</strong> layout system. Apply <code>display: flex</code> to a container to control its children.</p>
+
+    <div class="card-grid">
+      <div class="card"><h4>Main Axis</h4><p>Controlled by <code>justify-content</code>. Default: horizontal (left→right).</p></div>
+      <div class="card"><h4>Cross Axis</h4><p>Controlled by <code>align-items</code>. Perpendicular to main axis.</p></div>
+    </div>
+
+    <pre><code>.container {
+  display: flex;
+  flex-direction: row;          <span class="cmt">/* row | column | row-reverse */</span>
+  justify-content: space-between; <span class="cmt">/* flex-start | center | space-around | space-evenly */</span>
+  align-items: center;          <span class="cmt">/* flex-start | flex-end | stretch | baseline */</span>
+  flex-wrap: wrap;              <span class="cmt">/* nowrap | wrap */</span>
+  gap: 1rem;                    <span class="cmt">/* spacing between items */</span>
+}
+
+.item {
+  flex: 1;       <span class="cmt">/* grow, shrink, basis shorthand — fill available space */</span>
+  flex-grow: 1;  <span class="cmt">/* how much to grow */</span>
+  flex-shrink: 0;<span class="cmt">/* don't shrink */</span>
+  align-self: flex-end; <span class="cmt">/* override align-items for one item */</span>
+}</code></pre>
+
+    <h3>Live Flexbox Playground</h3>
+    <div class="demo">
+      <div class="demo-label">Flex Playground</div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+        <label style="font-size:0.8rem;color:var(--muted);">justify-content:
+          <select id="jc-select" onchange="updateFlex()" style="margin-top:0.3rem;width:auto;">
+            <option>flex-start</option><option>center</option><option selected>space-between</option><option>space-around</option><option>space-evenly</option>
+          </select>
+        </label>
+        <label style="font-size:0.8rem;color:var(--muted);">align-items:
+          <select id="ai-select" onchange="updateFlex()" style="margin-top:0.3rem;width:auto;">
+            <option selected>center</option><option>flex-start</option><option>flex-end</option><option>stretch</option>
+          </select>
+        </label>
+        <label style="font-size:0.8rem;color:var(--muted);">flex-direction:
+          <select id="fd-select" onchange="updateFlex()" style="margin-top:0.3rem;width:auto;">
+            <option selected>row</option><option>column</option>
+          </select>
+        </label>
+      </div>
+      <div id="flex-demo" class="flex-demo-container" style="display:flex;gap:0.5rem;min-height:80px;">
+        <div class="flex-item">Item 1</div>
+        <div class="flex-item">Item 2</div>
+        <div class="flex-item">Item 3</div>
+      </div>
+      <div id="flex-code" class="output" style="margin-top:0.75rem;color:var(--muted);font-size:0.78rem;"></div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ GRID ══ -->
+  <section class="section" id="grid">
+    <div class="section-label">Section 09</div>
+    <h2>CSS Grid</h2>
+    <p>Grid is a <strong>2-dimensional</strong> layout system — rows AND columns simultaneously.</p>
+
+    <pre><code>.container {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;  <span class="cmt">/* 3 cols, middle is 2x wide */</span>
+  grid-template-rows: auto;
+  gap: 1rem;
+
+  <span class="cmt">/* Shorthand */</span>
+  grid-template: 100px 1fr / 1fr 2fr;  <span class="cmt">/* rows / columns */</span>
+
+  <span class="cmt">/* Repeat */</span>
+  grid-template-columns: repeat(3, 1fr); <span class="cmt">/* 3 equal columns */</span>
+
+  <span class="cmt">/* Auto-fit responsive */</span>
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.item {
+  grid-column: 1 / 3;  <span class="cmt">/* span from col 1 to 3 */</span>
+  grid-row: 1 / 2;
+}</code></pre>
+
+    <h3>Live Grid Playground</h3>
+    <div class="demo">
+      <div class="demo-label">Grid Playground</div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center;">
+        <label style="font-size:0.8rem;color:var(--muted);">Columns:
+          <select id="gcols" onchange="updateGrid()" style="margin-top:0.3rem;width:auto;">
+            <option>1</option><option selected>2</option><option>3</option><option>4</option>
+          </select>
+        </label>
+        <label style="font-size:0.8rem;color:var(--muted);">Items:
+          <input type="number" id="gitems" value="6" min="2" max="12" onchange="updateGrid()" style="width:60px;margin-top:0.3rem;">
+        </label>
+      </div>
+      <div id="grid-demo" class="grid-demo" style="grid-template-columns:repeat(2,1fr);">
+        <div class="grid-cell">1</div><div class="grid-cell">2</div>
+        <div class="grid-cell">3</div><div class="grid-cell">4</div>
+        <div class="grid-cell">5</div><div class="grid-cell">6</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ══ TAILWIND ══ -->
+  <section class="section" id="tailwind">
+    <div class="section-label">Section 10</div>
+    <h2>Tailwind CSS — Quick Intro</h2>
+    <p>Tailwind is a <strong>utility-first</strong> CSS framework. Instead of writing CSS, you apply pre-built classes directly in HTML.</p>
+
+    <div class="callout warn">
+      <strong>Key Concept</strong>
+      No custom CSS needed for most UI. Compose utility classes to build any design.
+    </div>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab(this,'tw-layout')">Layout</button>
+        <button class="tab-btn" onclick="switchTab(this,'tw-spacing')">Spacing</button>
+        <button class="tab-btn" onclick="switchTab(this,'tw-text')">Typography</button>
+        <button class="tab-btn" onclick="switchTab(this,'tw-color')">Colors</button>
+        <button class="tab-btn" onclick="switchTab(this,'tw-component')">Component</button>
+      </div>
+      <div id="tw-layout" class="tab-content active">
+<pre><code><span class="cmt">&lt;!-- Flexbox --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"flex items-center justify-between gap-4"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- Grid --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"grid grid-cols-3 gap-6"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- Responsive (mobile-first) --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- Positioning --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"relative"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"absolute top-0 right-0"</span><span class="tag">&gt;&lt;/div&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </div>
+      <div id="tw-spacing" class="tab-content">
+<pre><code><span class="cmt">&lt;!-- Padding: p-{size}, px-{}, py-{}, pt/pr/pb/pl-{} --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"p-4 px-8 py-2"</span><span class="tag">&gt;&lt;/div&gt;</span>  <span class="cmt">&lt;!-- 1rem, 2rem, 0.5rem --&gt;</span>
+
+<span class="cmt">&lt;!-- Margin: m-{size}, mx-{}, my-{}, mt/mr/mb/ml-{} --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"mt-4 mb-8 mx-auto"</span><span class="tag">&gt;&lt;/div&gt;</span>
+
+<span class="cmt">&lt;!-- Width &amp; Height --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"w-full max-w-xl h-64"</span><span class="tag">&gt;&lt;/div&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"w-1/2 min-h-screen"</span><span class="tag">&gt;&lt;/div&gt;</span></code></pre>
+      </div>
+      <div id="tw-text" class="tab-content">
+<pre><code><span class="cmt">&lt;!-- Font size --&gt;</span>
+<span class="tag">&lt;p</span> <span class="attr">class</span>=<span class="val">"text-sm text-base text-lg text-xl text-2xl text-4xl"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- Font weight --&gt;</span>
+<span class="tag">&lt;p</span> <span class="attr">class</span>=<span class="val">"font-light font-normal font-medium font-bold"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- Text align --&gt;</span>
+<span class="tag">&lt;p</span> <span class="attr">class</span>=<span class="val">"text-center text-right text-left"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- Line height, tracking --&gt;</span>
+<span class="tag">&lt;p</span> <span class="attr">class</span>=<span class="val">"leading-loose tracking-wide"</span><span class="tag">&gt;</span></code></pre>
+      </div>
+      <div id="tw-color" class="tab-content">
+<pre><code><span class="cmt">&lt;!-- Background colors --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"bg-blue-500 bg-red-200 bg-gray-900"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- Text colors --&gt;</span>
+<span class="tag">&lt;p</span> <span class="attr">class</span>=<span class="val">"text-white text-gray-400 text-indigo-600"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- Border color --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"border border-gray-300"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- Hover states --&gt;</span>
+<span class="tag">&lt;button</span> <span class="attr">class</span>=<span class="val">"bg-indigo-500 hover:bg-indigo-700 transition-colors"</span><span class="tag">&gt;</span></code></pre>
+      </div>
+      <div id="tw-component" class="tab-content">
+<pre><code><span class="cmt">&lt;!-- A styled card component --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"bg-white rounded-xl shadow-md p-6 max-w-sm"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;img</span> <span class="attr">class</span>=<span class="val">"w-full rounded-lg mb-4"</span> <span class="attr">src</span>=<span class="val">"img.jpg"</span> <span class="attr">alt</span>=<span class="val">"..."</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;h2</span> <span class="attr">class</span>=<span class="val">"text-xl font-bold text-gray-800"</span><span class="tag">&gt;</span>Card Title<span class="tag">&lt;/h2&gt;</span>
+  <span class="tag">&lt;p</span> <span class="attr">class</span>=<span class="val">"text-gray-500 mt-2 text-sm"</span><span class="tag">&gt;</span>Description text here.<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;button</span> <span class="attr">class</span>=<span class="val">"mt-4 w-full bg-indigo-600 text-white
+    py-2 rounded-lg font-semibold hover:bg-indigo-700
+    transition-colors"</span><span class="tag">&gt;</span>
+    Learn More
+  <span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </div>
+    </div>
+
+    <div class="card-grid" style="margin-top:1rem;">
+      <div class="card">
+        <h4>Install via CDN (dev only)</h4>
+        <p><code>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</code></p>
+      </div>
+      <div class="card">
+        <h4>Install via npm (production)</h4>
+        <p><code>npm install -D tailwindcss</code>, then run <code>npx tailwindcss init</code></p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  IAD Study Notes — <a href="index.html">Fundamentals</a> · <a href="react.html">JS+React</a> · <a href="backend.html">Backend</a> · <a href="database.html">Database</a>
+</footer>
+
+<script>
+// ── Tab switcher ──
+function switchTab(btn, id) {
+  const parent = btn.closest('.tabs');
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+// ── Copy button ──
+function copyCode(btn) {
+  const code = btn.closest('pre').querySelector('code').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+// ── Display demo ──
+function setDisplay(val) {
+  ['d1','d2'].forEach(id => {
+    document.getElementById(id).style.display = val;
+  });
+}
+
+// ── Flex playground ──
+function updateFlex() {
+  const fd = document.getElementById('fd-select').value;
+  const jc = document.getElementById('jc-select').value;
+  const ai = document.getElementById('ai-select').value;
+  const demo = document.getElementById('flex-demo');
+  demo.style.flexDirection = fd;
+  demo.style.justifyContent = jc;
+  demo.style.alignItems = ai;
+  document.getElementById('flex-code').textContent =
+    `display: flex;\nflex-direction: ${fd};\njustify-content: ${jc};\nalign-items: ${ai};`;
+}
+updateFlex();
+
+// ── Grid playground ──
+function updateGrid() {
+  const cols = document.getElementById('gcols').value;
+  const count = parseInt(document.getElementById('gitems').value) || 6;
+  const demo = document.getElementById('grid-demo');
+  demo.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  demo.innerHTML = '';
+  for (let i = 1; i <= count; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'grid-cell';
+    cell.textContent = i;
+    demo.appendChild(cell);
+  }
+}
+
+// ── Active nav ──
+document.querySelectorAll('.nav a').forEach(a => {
+  if (a.href === location.href) a.classList.add('active');
+});
+</script>
+
+</body>
+</html>

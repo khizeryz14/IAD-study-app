@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAD — JS + React</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-brand">⬡ IAD</a>
+  <a href="index.html">Web Fundamentals</a>
+  <a href="react.html" class="active">JS + React</a>
+  <a href="backend.html">Node / Express</a>
+  <a href="database.html">MongoDB</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">Module 02</div>
+  <h1>JavaScript <span>+ React</span></h1>
+  <p>JS fundamentals (variables, loops, functions, DOM I/O) then React: components, JSX, hooks, state, context and more.</p>
+  <div class="toc">
+    <a href="#vars">Variables</a>
+    <a href="#types">Types</a>
+    <a href="#loops">Loops</a>
+    <a href="#functions">Functions</a>
+    <a href="#arrays">Arrays</a>
+    <a href="#objects">Objects</a>
+    <a href="#async">Async / Fetch</a>
+    <a href="#jsx">JSX</a>
+    <a href="#components">Components</a>
+    <a href="#props">Props</a>
+    <a href="#state">useState</a>
+    <a href="#effect">useEffect</a>
+    <a href="#context">Context</a>
+    <a href="#hooks">More Hooks</a>
+    <a href="#vdom">Virtual DOM</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ════════════ JAVASCRIPT ════════════ -->
+  <section class="section" id="vars">
+    <div class="section-label">JS Basics</div>
+    <h2>Variables &amp; Data Types</h2>
+
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Three ways to declare</span>
+<span class="kw">var</span>   name = <span class="str">"Ali"</span>;   <span class="cmt">// function-scoped, avoid in modern JS</span>
+<span class="kw">let</span>   age  = <span class="num">22</span>;     <span class="cmt">// block-scoped, can reassign</span>
+<span class="kw">const</span> PI   = <span class="num">3.14</span>;   <span class="cmt">// block-scoped, cannot reassign</span>
+
+<span class="cmt">// Primitive types</span>
+<span class="kw">let</span> str  = <span class="str">"hello"</span>;      <span class="cmt">// string</span>
+<span class="kw">let</span> num  = <span class="num">42</span>;           <span class="cmt">// number (int + float)</span>
+<span class="kw">let</span> bool = <span class="kw">true</span>;         <span class="cmt">// boolean</span>
+<span class="kw">let</span> nul  = <span class="kw">null</span>;         <span class="cmt">// intentional empty</span>
+<span class="kw">let</span> und  = <span class="kw">undefined</span>;   <span class="cmt">// not assigned</span>
+
+<span class="cmt">// Template literals (backtick strings)</span>
+<span class="kw">const</span> msg = <span class="str">`Hello, ${name}! You are ${age} years old.`</span>;
+console.<span class="fn">log</span>(msg); <span class="cmt">// Hello, Ali! You are 22 years old.</span></code></pre>
+
+    <div class="demo">
+      <div class="demo-label">JS Console — Live</div>
+      <div class="input-row">
+        <input type="text" id="js-input" placeholder="Type JS expression, e.g. 2+2 or 'hello'.toUpperCase()" />
+        <button class="btn-primary btn-sm" onclick="runJS()">Run</button>
+      </div>
+      <div class="output" id="js-output">→ result appears here</div>
+    </div>
+  </section>
+
+  <section class="section" id="loops">
+    <div class="section-label">Control Flow</div>
+    <h2>Conditions &amp; Loops</h2>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab(this,'t-cond')">Conditions</button>
+        <button class="tab-btn" onclick="switchTab(this,'t-forloop')">for loops</button>
+        <button class="tab-btn" onclick="switchTab(this,'t-whileloop')">while</button>
+        <button class="tab-btn" onclick="switchTab(this,'t-switch')">switch</button>
+      </div>
+      <div id="t-cond" class="tab-content active">
+<pre><code><span class="cmt">// if / else if / else</span>
+<span class="kw">if</span> (age >= <span class="num">18</span>) {
+  console.<span class="fn">log</span>(<span class="str">"Adult"</span>);
+} <span class="kw">else if</span> (age >= <span class="num">13</span>) {
+  console.<span class="fn">log</span>(<span class="str">"Teen"</span>);
+} <span class="kw">else</span> {
+  console.<span class="fn">log</span>(<span class="str">"Child"</span>);
+}
+
+<span class="cmt">// Ternary (one-liner)</span>
+<span class="kw">const</span> label = age >= <span class="num">18</span> ? <span class="str">"Adult"</span> : <span class="str">"Minor"</span>;
+
+<span class="cmt">// Logical operators</span>
+<span class="kw">if</span> (a && b)  { <span class="cmt">/* both true */</span> }
+<span class="kw">if</span> (a || b)  { <span class="cmt">/* at least one */</span> }
+<span class="kw">if</span> (!a)      { <span class="cmt">/* a is false */</span> }
+
+<span class="cmt">// Nullish coalescing (use default if null/undefined)</span>
+<span class="kw">const</span> val = user.name ?? <span class="str">"Guest"</span>;</code></pre>
+      </div>
+      <div id="t-forloop" class="tab-content">
+<pre><code><span class="cmt">// Classic for loop</span>
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < <span class="num">5</span>; i++) {
+  console.<span class="fn">log</span>(i);  <span class="cmt">// 0 1 2 3 4</span>
+}
+
+<span class="cmt">// for...of (arrays — values)</span>
+<span class="kw">const</span> fruits = [<span class="str">'apple'</span>, <span class="str">'mango'</span>, <span class="str">'banana'</span>];
+<span class="kw">for</span> (<span class="kw">const</span> fruit <span class="kw">of</span> fruits) {
+  console.<span class="fn">log</span>(fruit);
+}
+
+<span class="cmt">// for...in (objects — keys)</span>
+<span class="kw">const</span> user = { name: <span class="str">'Ali'</span>, age: <span class="num">22</span> };
+<span class="kw">for</span> (<span class="kw">const</span> key <span class="kw">in</span> user) {
+  console.<span class="fn">log</span>(key, user[key]);
+}
+
+<span class="cmt">// forEach on arrays</span>
+fruits.<span class="fn">forEach</span>((f, i) => console.<span class="fn">log</span>(i, f));</code></pre>
+      </div>
+      <div id="t-whileloop" class="tab-content">
+<pre><code><span class="cmt">// while loop</span>
+<span class="kw">let</span> count = <span class="num">0</span>;
+<span class="kw">while</span> (count < <span class="num">5</span>) {
+  console.<span class="fn">log</span>(count);
+  count++;
+}
+
+<span class="cmt">// do...while (always runs at least once)</span>
+<span class="kw">do</span> {
+  count++;
+} <span class="kw">while</span> (count < <span class="num">10</span>);</code></pre>
+      </div>
+      <div id="t-switch" class="tab-content">
+<pre><code><span class="kw">const</span> day = <span class="str">"Monday"</span>;
+<span class="kw">switch</span> (day) {
+  <span class="kw">case</span> <span class="str">"Monday"</span>:
+    console.<span class="fn">log</span>(<span class="str">"Start of week"</span>);
+    <span class="kw">break</span>;
+  <span class="kw">case</span> <span class="str">"Friday"</span>:
+    console.<span class="fn">log</span>(<span class="str">"Weekend soon!"</span>);
+    <span class="kw">break</span>;
+  <span class="kw">default</span>:
+    console.<span class="fn">log</span>(<span class="str">"Midweek"</span>);
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="functions">
+    <h2>Functions</h2>
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Function declaration</span>
+<span class="kw">function</span> <span class="fn">greet</span>(name) {
+  <span class="kw">return</span> <span class="str">`Hello, ${name}!`</span>;
+}
+
+<span class="cmt">// Arrow function (ES6+)</span>
+<span class="kw">const</span> <span class="fn">add</span> = (a, b) => a + b;
+
+<span class="cmt">// Default parameters</span>
+<span class="kw">const</span> <span class="fn">greet2</span> = (name = <span class="str">"World"</span>) => <span class="str">`Hello, ${name}!`</span>;
+
+<span class="cmt">// Spread &amp; Rest</span>
+<span class="kw">const</span> <span class="fn">sum</span> = (...nums) => nums.<span class="fn">reduce</span>((a, b) => a + b, <span class="num">0</span>);
+<span class="fn">sum</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>); <span class="cmt">// 10</span>
+
+<span class="cmt">// Destructuring</span>
+<span class="kw">const</span> { name, age } = user;          <span class="cmt">// objects</span>
+<span class="kw">const</span> [first, second] = fruits;      <span class="cmt">// arrays</span></code></pre>
+
+    <h3>Array Methods (Essential)</h3>
+    <pre><code><span class="kw">const</span> nums = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>];
+
+nums.<span class="fn">map</span>(n => n * <span class="num">2</span>)       <span class="cmt">// [2,4,6,8,10]  — transform each item</span>
+nums.<span class="fn">filter</span>(n => n > <span class="num">2</span>)    <span class="cmt">// [3,4,5]       — keep matching items</span>
+nums.<span class="fn">reduce</span>((a,b) => a+b)  <span class="cmt">// 15            — collapse to one value</span>
+nums.<span class="fn">find</span>(n => n > <span class="num">3</span>)      <span class="cmt">// 4             — first match</span>
+nums.<span class="fn">some</span>(n => n > <span class="num">4</span>)      <span class="cmt">// true          — any match?</span>
+nums.<span class="fn">every</span>(n => n > <span class="num">0</span>)     <span class="cmt">// true          — all match?</span>
+nums.<span class="fn">includes</span>(<span class="num">3</span>)           <span class="cmt">// true          — contains?</span>
+[...nums, <span class="num">6</span>, <span class="num">7</span>]            <span class="cmt">// spread to merge arrays</span></code></pre>
+  </section>
+
+  <section class="section" id="async">
+    <h2>Async JS &amp; Fetch</h2>
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Promises</span>
+<span class="fn">fetch</span>(<span class="str">'https://api.example.com/users'</span>)
+  .<span class="fn">then</span>(res => res.<span class="fn">json</span>())
+  .<span class="fn">then</span>(data => console.<span class="fn">log</span>(data))
+  .<span class="fn">catch</span>(err => console.<span class="fn">error</span>(err));
+
+<span class="cmt">// async / await (cleaner syntax — same thing)</span>
+<span class="kw">async function</span> <span class="fn">getUsers</span>() {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res  = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://api.example.com/users'</span>);
+    <span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+    console.<span class="fn">log</span>(data);
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(err);
+  }
+}</code></pre>
+    <div class="callout">
+      <strong>Key Concept</strong>
+      <code>fetch()</code> returns a Promise. <code>await</code> pauses execution until it resolves. Always wrap in <code>try/catch</code>.
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ════════════ REACT ════════════ -->
+  <section class="section" id="jsx">
+    <div class="section-label">React</div>
+    <h2>JSX — JavaScript + HTML</h2>
+    <p>JSX lets you write HTML-like syntax inside JavaScript. Babel compiles it to <code>React.createElement()</code> calls.</p>
+
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// JSX rules</span>
+<span class="kw">const</span> element = (
+  &lt;<span class="tag">div</span> <span class="attr">className</span>=<span class="val">"box"</span>&gt;          <span class="cmt">// class → className</span>
+    &lt;<span class="tag">h1</span>&gt;Hello {name}&lt;/<span class="tag">h1</span>&gt;         <span class="cmt">// {} for JS expressions</span>
+    &lt;<span class="tag">img</span> <span class="attr">src</span>={imgUrl} /&gt;           <span class="cmt">// self-closing</span>
+    {isLoggedIn && &lt;<span class="tag">p</span>&gt;Welcome!&lt;/<span class="tag">p</span>&gt;} <span class="cmt">// conditional render</span>
+    {items.<span class="fn">map</span>(i => &lt;<span class="tag">li</span> <span class="attr">key</span>={i.id}&gt;{i.name}&lt;/<span class="tag">li</span>&gt;)}
+  &lt;/<span class="tag">div</span>&gt;
+);
+
+<span class="cmt">// Must have ONE parent element (or Fragment)</span>
+<span class="kw">return</span> (
+  &lt;&gt;
+    &lt;<span class="tag">h1</span>&gt;Title&lt;/<span class="tag">h1</span>&gt;
+    &lt;<span class="tag">p</span>&gt;Paragraph&lt;/<span class="tag">p</span>&gt;
+  &lt;/&gt;
+);</code></pre>
+  </section>
+
+  <section class="section" id="components">
+    <h2>Components</h2>
+    <p>Components are the building blocks of React UI. They are JavaScript functions that return JSX.</p>
+
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Functional Component (modern standard)</span>
+<span class="kw">function</span> <span class="fn">Button</span>({ label, onClick }) {
+  <span class="kw">return</span> &lt;<span class="tag">button</span> <span class="attr">onClick</span>={onClick}&gt;{label}&lt;/<span class="tag">button</span>&gt;;
+}
+
+<span class="cmt">// Using it</span>
+&lt;<span class="fn">Button</span> <span class="attr">label</span>=<span class="val">"Click Me"</span> <span class="attr">onClick</span>={() => <span class="fn">alert</span>(<span class="str">'Hi!'</span>)} /&gt;
+
+<span class="cmt">// Component that renders a list</span>
+<span class="kw">function</span> <span class="fn">UserList</span>({ users }) {
+  <span class="kw">return</span> (
+    &lt;<span class="tag">ul</span>&gt;
+      {users.<span class="fn">map</span>(user => (
+        &lt;<span class="tag">li</span> <span class="attr">key</span>={user.id}&gt;{user.name}&lt;/<span class="tag">li</span>&gt;
+      ))}
+    &lt;/<span class="tag">ul</span>&gt;
+  );
+}
+
+<span class="cmt">// Entry point — rendering to DOM</span>
+ReactDOM.<span class="fn">createRoot</span>(document.<span class="fn">getElementById</span>(<span class="str">'root'</span>))
+  .<span class="fn">render</span>(&lt;<span class="fn">App</span> /&gt;);</code></pre>
+  </section>
+
+  <section class="section" id="props">
+    <h2>Props</h2>
+    <p>Props are inputs passed to components from their parent. They are <strong>read-only</strong>.</p>
+    <pre><code><span class="cmt">// Parent passes props</span>
+&lt;<span class="fn">Card</span> <span class="attr">title</span>=<span class="val">"Hello"</span> <span class="attr">count</span>={<span class="num">5</span>} <span class="attr">isActive</span>={<span class="kw">true</span>} /&gt;
+
+<span class="cmt">// Child receives via destructuring</span>
+<span class="kw">function</span> <span class="fn">Card</span>({ title, count, isActive }) {
+  <span class="kw">return</span> (
+    &lt;<span class="tag">div</span>&gt;
+      &lt;<span class="tag">h2</span>&gt;{title}&lt;/<span class="tag">h2</span>&gt;
+      &lt;<span class="tag">p</span>&gt;Count: {count}&lt;/<span class="tag">p</span>&gt;
+      {isActive && &lt;<span class="tag">span</span>&gt;Active!&lt;/<span class="tag">span</span>&gt;}
+    &lt;/<span class="tag">div</span>&gt;
+  );
+}
+
+<span class="cmt">// children prop (slot content)</span>
+<span class="kw">function</span> <span class="fn">Box</span>({ children }) {
+  <span class="kw">return</span> &lt;<span class="tag">div</span> <span class="attr">className</span>=<span class="val">"box"</span>&gt;{children}&lt;/<span class="tag">div</span>&gt;;
+}
+<span class="cmt">// Usage:</span>
+&lt;<span class="fn">Box</span>&gt;&lt;<span class="tag">p</span>&gt;Any content here&lt;/<span class="tag">p</span>&gt;&lt;/<span class="fn">Box</span>&gt;</code></pre>
+  </section>
+
+  <section class="section" id="state">
+    <h2>useState — State Hook</h2>
+    <p>State is data that can change over time. When state changes, React re-renders the component.</p>
+
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">function</span> <span class="fn">Counter</span>() {
+  <span class="cmt">// [currentValue, setterFunction] = useState(initialValue)</span>
+  <span class="kw">const</span> [count, setCount] = <span class="fn">useState</span>(<span class="num">0</span>);
+
+  <span class="kw">return</span> (
+    &lt;<span class="tag">div</span>&gt;
+      &lt;<span class="tag">p</span>&gt;Count: {count}&lt;/<span class="tag">p</span>&gt;
+      &lt;<span class="tag">button</span> <span class="attr">onClick</span>={() => <span class="fn">setCount</span>(count + <span class="num">1</span>)}&gt;+&lt;/<span class="tag">button</span>&gt;
+      &lt;<span class="tag">button</span> <span class="attr">onClick</span>={() => <span class="fn">setCount</span>(count - <span class="num">1</span>)}&gt;-&lt;/<span class="tag">button</span>&gt;
+    &lt;/<span class="tag">div</span>&gt;
+  );
+}
+
+<span class="cmt">// Object state — always spread to preserve other fields</span>
+<span class="kw">const</span> [user, setUser] = <span class="fn">useState</span>({ name: <span class="str">'Ali'</span>, age: <span class="num">22</span> });
+<span class="fn">setUser</span>(prev => ({ ...prev, age: <span class="num">23</span> }));  <span class="cmt">// update age only</span>
+
+<span class="cmt">// Array state</span>
+<span class="kw">const</span> [items, setItems] = <span class="fn">useState</span>([]);
+<span class="fn">setItems</span>(prev => [...prev, newItem]);   <span class="cmt">// add item</span>
+<span class="fn">setItems</span>(prev => prev.<span class="fn">filter</span>(i => i.id !== id)); <span class="cmt">// remove</span></code></pre>
+
+    <div class="demo">
+      <div class="demo-label">Counter Demo (Vanilla JS simulating React)</div>
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <button class="btn-outline btn-sm" onclick="changeCount(-1)">−</button>
+        <div id="count-display" style="font-family:var(--font-mono);font-size:2rem;color:var(--accent);min-width:3rem;text-align:center;">0</div>
+        <button class="btn-primary btn-sm" onclick="changeCount(1)">+</button>
+        <button class="btn-sm" style="background:var(--bg3);border:1px solid var(--border);color:var(--muted);" onclick="resetCount()">Reset</button>
+      </div>
+      <div style="margin-top:0.75rem;font-family:var(--font-mono);font-size:0.78rem;color:var(--muted);">
+        State: <span id="count-state" style="color:var(--accent2)">{ count: 0 }</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="effect">
+    <h2>useEffect — Side Effects</h2>
+    <p>Run code after render: fetch data, subscribe to events, update the DOM.</p>
+
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="kw">import</span> { useState, useEffect } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">function</span> <span class="fn">UserProfile</span>({ userId }) {
+  <span class="kw">const</span> [user, setUser] = <span class="fn">useState</span>(<span class="kw">null</span>);
+
+  <span class="fn">useEffect</span>(() => {
+    <span class="cmt">// Runs after every render where userId changes</span>
+    <span class="fn">fetch</span>(<span class="str">`/api/users/${userId}`</span>)
+      .<span class="fn">then</span>(r => r.<span class="fn">json</span>())
+      .<span class="fn">then</span>(data => <span class="fn">setUser</span>(data));
+
+    <span class="cmt">// Cleanup function (unsubscribe, clear timers)</span>
+    <span class="kw">return</span> () => { <span class="cmt">/* cleanup */</span> };
+  }, [userId]); <span class="cmt">// ← dependency array</span>
+
+  <span class="kw">return</span> &lt;<span class="tag">div</span>&gt;{user ? user.name : <span class="str">'Loading...'</span>}&lt;/<span class="tag">div</span>&gt;;
+}
+
+<span class="cmt">// Dependency array variations:</span>
+<span class="fn">useEffect</span>(() => {}, []);         <span class="cmt">// run ONCE on mount</span>
+<span class="fn">useEffect</span>(() => {});             <span class="cmt">// run after EVERY render</span>
+<span class="fn">useEffect</span>(() => {}, [val]);      <span class="cmt">// run when val changes</span></code></pre>
+  </section>
+
+  <section class="section" id="context">
+    <h2>Context API — Global State</h2>
+    <p>Pass data deep through the component tree without "prop drilling".</p>
+
+    <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="kw">import</span> { createContext, useContext, useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="cmt">// 1. Create context</span>
+<span class="kw">const</span> AuthContext = <span class="fn">createContext</span>(<span class="kw">null</span>);
+
+<span class="cmt">// 2. Provider wraps the tree</span>
+<span class="kw">function</span> <span class="fn">AuthProvider</span>({ children }) {
+  <span class="kw">const</span> [user, setUser] = <span class="fn">useState</span>(<span class="kw">null</span>);
+
+  <span class="kw">return</span> (
+    &lt;<span class="fn">AuthContext.Provider</span> <span class="attr">value</span>={{ user, setUser }}&gt;
+      {children}
+    &lt;/<span class="fn">AuthContext.Provider</span>&gt;
+  );
+}
+
+<span class="cmt">// 3. Any child can consume it</span>
+<span class="kw">function</span> <span class="fn">Navbar</span>() {
+  <span class="kw">const</span> { user } = <span class="fn">useContext</span>(AuthContext);
+  <span class="kw">return</span> &lt;<span class="tag">span</span>&gt;{user ? user.name : <span class="str">'Guest'</span>}&lt;/<span class="tag">span</span>&gt;;
+}</code></pre>
+  </section>
+
+  <section class="section" id="hooks">
+    <h2>More Hooks</h2>
+
+    <details class="accordion">
+      <summary>useRef — DOM reference &amp; mutable values</summary>
+      <div class="accordion-body">
+<pre><code><span class="kw">const</span> inputRef = <span class="fn">useRef</span>(<span class="kw">null</span>);
+
+<span class="cmt">// Focus an input on button click</span>
+&lt;<span class="tag">input</span> <span class="attr">ref</span>={inputRef} /&gt;
+&lt;<span class="tag">button</span> <span class="attr">onClick</span>={() => inputRef.current.<span class="fn">focus</span>()}&gt;Focus&lt;/<span class="tag">button</span>&gt;
+
+<span class="cmt">// Store mutable value without re-render</span>
+<span class="kw">const</span> timerRef = <span class="fn">useRef</span>(<span class="kw">null</span>);
+timerRef.current = <span class="fn">setInterval</span>(fn, <span class="num">1000</span>);</code></pre>
+      </div>
+    </details>
+
+    <details class="accordion">
+      <summary>useReducer — complex state logic</summary>
+      <div class="accordion-body">
+<pre><code><span class="kw">const</span> <span class="fn">reducer</span> = (state, action) => {
+  <span class="kw">switch</span> (action.type) {
+    <span class="kw">case</span> <span class="str">'INCREMENT'</span>: <span class="kw">return</span> { count: state.count + <span class="num">1</span> };
+    <span class="kw">case</span> <span class="str">'RESET'</span>:     <span class="kw">return</span> { count: <span class="num">0</span> };
+    <span class="kw">default</span>: <span class="kw">return</span> state;
+  }
+};
+
+<span class="kw">const</span> [state, dispatch] = <span class="fn">useReducer</span>(reducer, { count: <span class="num">0</span> });
+<span class="fn">dispatch</span>({ type: <span class="str">'INCREMENT'</span> });</code></pre>
+      </div>
+    </details>
+
+    <details class="accordion">
+      <summary>useMemo &amp; useCallback — performance optimization</summary>
+      <div class="accordion-body">
+<pre><code><span class="cmt">// useMemo — cache expensive computation</span>
+<span class="kw">const</span> expensiveVal = <span class="fn">useMemo</span>(
+  () => heavyCalc(data),
+  [data]  <span class="cmt">// recalc only when data changes</span>
+);
+
+<span class="cmt">// useCallback — cache function reference</span>
+<span class="kw">const</span> handleClick = <span class="fn">useCallback</span>(() => {
+  <span class="fn">doSomething</span>(id);
+}, [id]);  <span class="cmt">// stable reference, avoids child re-renders</span></code></pre>
+      </div>
+    </details>
+
+    <details class="accordion">
+      <summary>Custom Hooks — reusable logic</summary>
+      <div class="accordion-body">
+<pre><code><span class="cmt">// Custom hook must start with "use"</span>
+<span class="kw">function</span> <span class="fn">useFetch</span>(url) {
+  <span class="kw">const</span> [data,    setData]    = <span class="fn">useState</span>(<span class="kw">null</span>);
+  <span class="kw">const</span> [loading, setLoading] = <span class="fn">useState</span>(<span class="kw">true</span>);
+  <span class="kw">const</span> [error,   setError]   = <span class="fn">useState</span>(<span class="kw">null</span>);
+
+  <span class="fn">useEffect</span>(() => {
+    <span class="fn">fetch</span>(url)
+      .<span class="fn">then</span>(r => r.<span class="fn">json</span>())
+      .<span class="fn">then</span>(d => { <span class="fn">setData</span>(d); <span class="fn">setLoading</span>(<span class="kw">false</span>); })
+      .<span class="fn">catch</span>(e => { <span class="fn">setError</span>(e); <span class="fn">setLoading</span>(<span class="kw">false</span>); });
+  }, [url]);
+
+  <span class="kw">return</span> { data, loading, error };
+}
+
+<span class="cmt">// Usage</span>
+<span class="kw">const</span> { data, loading } = <span class="fn">useFetch</span>(<span class="str">'/api/posts'</span>);</code></pre>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="vdom">
+    <h2>Virtual DOM</h2>
+    <div class="card-grid">
+      <div class="card">
+        <h4>What is it?</h4>
+        <p>A lightweight JS copy of the real DOM. React keeps it in memory and uses it to calculate what changed.</p>
+      </div>
+      <div class="card">
+        <h4>Reconciliation</h4>
+        <p>React diffs old vDOM vs new vDOM (diffing algorithm), then updates <em>only</em> the changed real DOM nodes.</p>
+      </div>
+      <div class="card">
+        <h4>Why faster?</h4>
+        <p>Real DOM mutations are slow. Batch-computing in memory then applying minimal changes is much faster.</p>
+      </div>
+      <div class="card">
+        <h4>Keys</h4>
+        <p><code>key</code> prop helps React identify list items across re-renders. Use stable unique IDs, never index.</p>
+      </div>
+    </div>
+
+    <div class="tree">
+      <span style="color:var(--accent3)">State changes → React creates new vDOM</span><br><br>
+      &nbsp; <span class="node">New vDOM</span> &nbsp; ← &nbsp; <span class="node">Old vDOM</span><br>
+      &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ↓ <span style="color:var(--muted)"> diff (reconcile)</span><br>
+      &nbsp; &nbsp; &nbsp; &nbsp; <span class="attr-node">changed nodes only</span><br>
+      &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ↓<br>
+      &nbsp; &nbsp; &nbsp; &nbsp; <span class="leaf">Real DOM update</span>
+    </div>
+
+    <h3>Component Lifecycle (Functional)</h3>
+    <table>
+      <tr><th>Phase</th><th>Hook</th><th>When</th></tr>
+      <tr><td>Mount</td><td><code>useEffect(fn, [])</code></td><td>Component added to DOM</td></tr>
+      <tr><td>Update</td><td><code>useEffect(fn, [dep])</code></td><td>Dependency changes</td></tr>
+      <tr><td>Unmount</td><td><code>useEffect(() => return cleanup)</code></td><td>Component removed</td></tr>
+    </table>
+  </section>
+
+</div>
+
+<footer class="footer">
+  IAD Study Notes — <a href="index.html">Fundamentals</a> · <a href="react.html">JS+React</a> · <a href="backend.html">Backend</a> · <a href="database.html">Database</a>
+</footer>
+
+<script>
+function switchTab(btn, id) {
+  const parent = btn.closest('.tabs');
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+function copyCode(btn) {
+  const code = btn.closest('pre').querySelector('code').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'copied!'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+// JS console
+function runJS() {
+  const input = document.getElementById('js-input').value;
+  const out = document.getElementById('js-output');
+  try {
+    const result = eval(input);
+    out.textContent = '→ ' + JSON.stringify(result, null, 2);
+    out.style.color = 'var(--accent2)';
+  } catch(e) {
+    out.textContent = '✗ ' + e.message;
+    out.style.color = 'var(--danger)';
+  }
+}
+document.getElementById('js-input').addEventListener('keydown', e => { if(e.key==='Enter') runJS(); });
+
+// Counter
+let count = 0;
+function changeCount(n) {
+  count += n;
+  document.getElementById('count-display').textContent = count;
+  document.getElementById('count-state').textContent = `{ count: ${count} }`;
+}
+function resetCount() { count = 0; changeCount(0); count = 0; document.getElementById('count-display').textContent = 0; document.getElementById('count-state').textContent = `{ count: 0 }`; }
+</script>
+
+</body>
+</html>
